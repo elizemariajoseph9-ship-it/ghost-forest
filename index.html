@@ -1,694 +1,244 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#102b3a">
-  <title>Moonmoss — A quiet forest walk</title>
+  <meta name="theme-color" content="#132b37">
+  <title>Moonmoss — The whispering woods</title>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap');
-
-    :root { color-scheme: dark; --cream: #fff3d9; --mint: #c5f4dd; --lavender: #d7c9ff; }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      overflow: hidden;
-      background: #102b3a;
-      color: var(--cream);
-      font-family: 'DM Sans', sans-serif;
-    }
-
-    #scene {
-      position: relative;
-      width: 100%;
-      height: 100vh;
-      height: 100dvh;
-      overflow: hidden;
-      isolation: isolate;
-      background:
-        radial-gradient(ellipse at 52% 36%, rgba(255,217,171,.4), transparent 8%),
-        radial-gradient(ellipse at 53% 49%, rgba(181,201,193,.35), transparent 27%),
-        linear-gradient(180deg, #263c59 0%, #496579 31%, #638879 57%, #355e55 77%, #183a38 100%);
-    }
-
-    #scene::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: 8;
-      pointer-events: none;
-      background:
-        radial-gradient(ellipse at 51% 40%, transparent 0 16%, rgba(16,31,45,.14) 52%, rgba(9,24,34,.58) 100%),
-        linear-gradient(0deg, rgba(7,27,26,.5), transparent 44%);
-    }
-
-    #scene::after {
-      content: "";
-      position: absolute;
-      z-index: 7;
-      pointer-events: none;
-      inset: 0;
-      opacity: .22;
-      background-image: radial-gradient(rgba(255,255,255,.4) .65px, transparent .65px);
-      background-size: 5px 5px;
-      mix-blend-mode: soft-light;
-    }
-
-    .moon {
-      position: absolute;
-      z-index: 0;
-      top: 10%;
-      left: calc(50% - 47px);
-      width: 94px;
-      aspect-ratio: 1;
-      border-radius: 50%;
-      background: radial-gradient(circle at 36% 32%, #fff8df, #f3d9b1 70%);
-      box-shadow: 0 0 40px 13px rgba(255,231,184,.24), 0 0 130px 55px rgba(255,228,186,.12);
-    }
-
-    .moon::after {
-      content: "";
-      position: absolute;
-      inset: -37px;
-      border-radius: 50%;
-      background: rgba(255,235,201,.035);
-    }
-
-    .distant-hill {
-      position: absolute;
-      z-index: 1;
-      right: -10%;
-      bottom: 16%;
-      left: -10%;
-      height: 30%;
-      border-radius: 50% 50% 0 0 / 15% 15% 0 0;
-      background: linear-gradient(180deg, #638578, #3b665d);
-      filter: blur(1px);
-    }
-
-    .path {
-      position: absolute;
-      z-index: 2;
-      left: 50%;
-      bottom: -16%;
-      width: min(54vw, 570px);
-      height: 65%;
-      transform: translateX(-50%);
-      clip-path: polygon(43% 0, 57% 0, 100% 100%, 0 100%);
-      background:
-        linear-gradient(90deg, rgba(191,177,150,.04), rgba(219,202,171,.24) 48%, rgba(191,177,150,.04)),
-        linear-gradient(180deg, rgba(198,193,167,.05), rgba(202,187,153,.29));
-      filter: blur(1px);
-    }
-
-    .path::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(ellipse at 50% 30%, rgba(255,237,190,.36), transparent 60%);
-    }
-
-    .canopy {
-      position: absolute;
-      z-index: 6;
-      top: -16%;
-      left: -7%;
-      width: 114%;
-      height: 43%;
-      pointer-events: none;
-      opacity: .92;
-      background:
-        radial-gradient(ellipse at 2% 0%, #101f2b 0 20%, transparent 20.5%),
-        radial-gradient(ellipse at 16% -4%, #152a35 0 19%, transparent 19.5%),
-        radial-gradient(ellipse at 33% -10%, #1b3039 0 17%, transparent 17.5%),
-        radial-gradient(ellipse at 50% -13%, #203640 0 15%, transparent 15.5%),
-        radial-gradient(ellipse at 68% -6%, #192d38 0 18%, transparent 18.5%),
-        radial-gradient(ellipse at 87% -4%, #142833 0 20%, transparent 20.5%),
-        radial-gradient(ellipse at 103% 0%, #10232e 0 20%, transparent 20.5%);
-      filter: drop-shadow(0 12px 14px rgba(10,26,34,.25));
-    }
-
-    .trunk {
-      position: absolute;
-      z-index: 3;
-      top: -8%;
-      width: clamp(55px, 9vw, 150px);
-      height: 115%;
-      border-radius: 40% 45% 0 0;
-      transform-origin: top;
-      background: linear-gradient(90deg, #14272d, #31433d 24%, #4a5548 45%, #283d39 70%, #172c32);
-      box-shadow: inset 12px 0 21px rgba(7,21,27,.38), inset -8px 0 16px rgba(7,21,27,.22), 12px 0 25px rgba(8,26,32,.14);
-    }
-
-    .trunk::before {
-      content: "";
-      position: absolute;
-      right: 12%;
-      bottom: 8%;
-      left: 15%;
-      height: 60%;
-      opacity: .28;
-      background: repeating-linear-gradient(93deg, transparent 0 15px, rgba(194,177,137,.4) 16px, transparent 18px 28px);
-      mask-image: linear-gradient(transparent, #000 20%, #000);
-    }
-
-    .trunk.left { left: -2%; transform: rotate(2deg); }
-    .trunk.right { right: -3%; transform: scaleX(-1) rotate(3deg); }
-    .trunk.mid-left { left: 19%; top: 8%; width: clamp(24px, 4vw, 62px); opacity: .58; transform: rotate(-2deg); }
-    .trunk.mid-right { right: 20%; top: 5%; width: clamp(25px, 4.5vw, 70px); opacity: .62; transform: scaleX(-1) rotate(1deg); }
-
-    #flora, #atmosphere { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-
-    .tree {
-      position: absolute;
-      z-index: 4;
-      width: calc(110px * var(--scale));
-      height: calc(170px * var(--scale));
-      transform: translate(-50%, -50%);
-      opacity: var(--opacity);
-      filter: drop-shadow(0 9px 10px rgba(8,28,27,.2));
-    }
-
-    .tree::before {
-      content: "";
-      position: absolute;
-      bottom: 0;
-      left: 45%;
-      width: 11%;
-      height: 57%;
-      border-radius: 50% 50% 0 0;
-      background: linear-gradient(90deg, #26382f, #76664c 45%, #3c4839);
-    }
-
-    .tree::after {
-      content: "";
-      position: absolute;
-      inset: 0 0 25%;
-      border-radius: 48% 52% 46% 54%;
-      background:
-        radial-gradient(ellipse at 35% 34%, #759575 0 5%, transparent 5.5%),
-        radial-gradient(ellipse at 67% 28%, #63846c 0 13%, transparent 13.5%),
-        radial-gradient(ellipse at 32% 63%, #527766 0 18%, transparent 18.5%),
-        radial-gradient(ellipse at 66% 65%, #496c5f 0 22%, transparent 22.5%),
-        radial-gradient(ellipse at 50% 43%, #66866e 0 32%, #3e6758 68%, transparent 70%);
-    }
-
-    .mushroom {
-      position: absolute;
-      z-index: 5;
-      width: calc(var(--size) * 1.1);
-      height: calc(var(--size) * .95);
-      transform: translate(-50%, -50%);
-      filter: drop-shadow(0 5px 7px rgba(10,22,25,.32));
-      animation: mushroom-breathe 5s ease-in-out infinite;
-      animation-delay: var(--delay);
-    }
-
-    .mushroom .stem {
-      position: absolute;
-      z-index: 0;
-      left: 39%;
-      bottom: 0;
-      width: 23%;
-      height: 57%;
-      border-radius: 48% 48% 30% 30%;
-      background: linear-gradient(90deg, #d4c5a6, #fff0d2 48%, #e5d7b9);
-      box-shadow: inset -3px 0 5px rgba(93,78,65,.12);
-    }
-
-    .mushroom .cap {
-      position: absolute;
-      z-index: 1;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 62%;
-      border-radius: 58% 58% 38% 38% / 88% 88% 35% 35%;
-      background:
-        radial-gradient(ellipse at 34% 23%, #ffd6c6 0 3%, transparent 3.5%),
-        radial-gradient(ellipse at 69% 29%, #ffe2c4 0 3.5%, transparent 4%),
-        radial-gradient(ellipse at 51% 49%, #ffb5a2 0 6%, transparent 6.5%),
-        radial-gradient(ellipse at 28% 52%, #f8c5b3 0 3.5%, transparent 4%),
-        linear-gradient(160deg, #ffc7b1 3%, #eb8d96 58%, #c96d83);
-      box-shadow: inset 0 5px 8px rgba(255,247,215,.32), 0 4px 9px rgba(14,30,32,.15);
-    }
-
-    .mushroom.blue .cap {
-      background:
-        radial-gradient(ellipse at 35% 25%, #f1e2ff 0 3%, transparent 3.5%),
-        radial-gradient(ellipse at 70% 33%, #e8e0ff 0 4%, transparent 4.5%),
-        linear-gradient(155deg, #d8c4ff, #a795e2 66%, #817ebd);
-    }
-
-    .mushroom.gold .cap {
-      background:
-        radial-gradient(ellipse at 35% 25%, #fff2c9 0 3%, transparent 3.5%),
-        radial-gradient(ellipse at 67% 35%, #fff4d5 0 4%, transparent 4.5%),
-        linear-gradient(155deg, #ffe2a1, #e4b969 68%, #b18b54);
-    }
-
-    .mushroom.glow {
-      filter: drop-shadow(0 0 13px rgba(255,195,173,.55)) drop-shadow(0 5px 7px rgba(10,22,25,.25));
-    }
-
-    @keyframes mushroom-breathe {
-      0%, 100% { translate: 0 0; }
-      50% { translate: 0 -3px; }
-    }
-
-    .grass {
-      position: absolute;
-      z-index: 6;
-      width: calc(14px * var(--scale));
-      height: calc(35px * var(--scale));
-      transform: translate(-50%, -50%);
-      transform-origin: bottom;
-      border-radius: 100% 0 100% 0;
-      background: linear-gradient(135deg, #9fc68c, #376f5e 72%);
-      animation: sway 6s ease-in-out infinite;
-      animation-delay: var(--delay);
-    }
-
-    .grass::after {
-      content: "";
-      position: absolute;
-      left: 7px;
-      width: 85%;
-      height: 80%;
-      border-radius: 100% 0;
-      background: linear-gradient(135deg, #b4ce93, #527f63);
-      transform: rotate(27deg);
-    }
-
-    .flower {
-      position: absolute;
-      z-index: 6;
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      transform: translate(-50%, -50%);
-      background: #ffd8dd;
-      box-shadow: 0 -7px #ffe6ec, 7px 0 #f9cbd8, 0 7px #ffe6ec, -7px 0 #f9cbd8, 0 0 10px rgba(255,209,220,.68);
-      animation: sway 5s ease-in-out infinite;
-    }
-
-    .flower::after {
-      content: "";
-      position: absolute;
-      inset: 3px;
-      border-radius: 50%;
-      background: #f4d48c;
-    }
-
-    @keyframes sway {
-      0%, 100% { rotate: -4deg; }
-      50% { rotate: 5deg; }
-    }
-
-    .firefly {
-      position: absolute;
-      z-index: 9;
-      width: 4px;
-      height: 4px;
-      border-radius: 50%;
-      background: #fff4b6;
-      box-shadow: 0 0 7px 3px rgba(255,239,166,.62), 0 0 20px 5px rgba(255,228,147,.24);
-      animation: firefly-drift var(--duration) ease-in-out infinite alternate;
-      animation-delay: var(--delay);
-    }
-
-    @keyframes firefly-drift {
-      from { transform: translate3d(0,0,0); opacity: .25; }
-      to { transform: translate3d(var(--dx),var(--dy),0); opacity: 1; }
-    }
-
-    .fog {
-      position: absolute;
-      z-index: 6;
-      width: 240px;
-      height: 90px;
-      border-radius: 50%;
-      background: rgba(216,237,223,.12);
-      filter: blur(23px);
-      animation: fog-drift 45s linear infinite;
-      animation-delay: var(--delay);
-    }
-
-    @keyframes fog-drift {
-      from { transform: translateX(-30vw); }
-      to { transform: translateX(130vw); }
-    }
-
-    #ghost {
-      position: absolute;
-      z-index: 12;
-      width: 56px;
-      height: 66px;
-      transform: translate(-50%, -50%);
-      cursor: pointer;
-      filter: drop-shadow(0 0 14px rgba(221,247,255,.62));
-      transition: left .32s cubic-bezier(.2,.75,.25,1), top .32s cubic-bezier(.2,.75,.25,1);
-      animation: ghost-float 4s ease-in-out infinite;
-    }
-
-    .ghost-body {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      border-radius: 52% 48% 46% 46%;
-      background: radial-gradient(ellipse at 36% 23%, #fff 0 9%, #f1f4ee 40%, #bde1df 100%);
-      box-shadow: inset -7px -5px 12px rgba(96,155,160,.16), inset 5px 3px 12px rgba(255,255,255,.9);
-      clip-path: polygon(0 0, 100% 0, 100% 100%, 86% 91%, 70% 100%, 52% 91%, 34% 100%, 16% 91%, 0 100%);
-    }
-
-    .eye {
-      position: absolute;
-      top: 34%;
-      width: 5px;
-      height: 8px;
-      border-radius: 50%;
-      background: #344a5a;
-      box-shadow: 0 0 3px rgba(52,74,90,.2);
-    }
-
-    .eye.left { left: 34%; }
-    .eye.right { right: 34%; }
-
-    .cheek {
-      position: absolute;
-      top: 49%;
-      width: 8px;
-      height: 4px;
-      border-radius: 50%;
-      background: rgba(232,143,151,.58);
-      filter: blur(1px);
-    }
-
-    .cheek.left { left: 21%; }
-    .cheek.right { right: 21%; }
-
-    @keyframes ghost-float {
-      0%, 100% { margin-top: 0; }
-      50% { margin-top: -8px; }
-    }
-
-    @keyframes ghost-wiggle {
-      0%, 100% { rotate: 0deg; }
-      25% { rotate: -10deg; }
-      75% { rotate: 10deg; }
-    }
-
-    .wiggle { animation: ghost-wiggle .6s ease !important; }
-
-    .brand {
-      position: absolute;
-      z-index: 20;
-      top: clamp(22px, 5vh, 48px);
-      left: clamp(22px, 5vw, 58px);
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      color: rgba(255,243,217,.88);
-      font-family: Manrope, sans-serif;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: .22em;
-      text-transform: uppercase;
-      text-shadow: 0 2px 12px rgba(12,25,38,.24);
-    }
-
-    .brand-mark {
-      display: grid;
-      width: 30px;
-      height: 30px;
-      place-items: center;
-      border: 1px solid rgba(255,243,217,.32);
-      border-radius: 50%;
-      color: #ffdfbd;
-      font-size: 16px;
-    }
-
-    #story {
-      position: absolute;
-      z-index: 20;
-      right: 20px;
-      bottom: clamp(108px, 16vh, 145px);
-      left: 20px;
-      margin: 0;
-      text-align: center;
-      color: #fff2dc;
-      font-family: Manrope, sans-serif;
-      font-size: clamp(15px, 2.1vw, 19px);
-      font-weight: 500;
-      letter-spacing: .02em;
-      text-shadow: 0 2px 18px rgba(12,28,38,.72);
-      pointer-events: none;
-    }
-
-    #controls {
-      position: absolute;
-      z-index: 20;
-      right: clamp(18px, 4vw, 42px);
-      bottom: clamp(22px, 5vh, 42px);
-      display: grid;
-      grid-template-columns: repeat(3, 48px);
-      grid-template-rows: repeat(2, 48px);
-      gap: 7px;
-    }
-
-    #controls button {
-      display: grid;
-      width: 48px;
-      height: 48px;
-      place-items: center;
-      border: 1px solid rgba(255,244,224,.2);
-      border-radius: 16px;
-      background: rgba(19,43,54,.34);
-      color: rgba(255,244,224,.9);
-      font-size: 16px;
-      backdrop-filter: blur(12px);
-      box-shadow: 0 5px 20px rgba(9,25,35,.12);
-      cursor: pointer;
-      touch-action: manipulation;
-      transition: background .2s, transform .2s, border-color .2s;
-    }
-
-    #controls button:hover, #controls button:focus-visible {
-      background: rgba(255,239,213,.19);
-      border-color: rgba(255,244,224,.5);
-    }
-
-    #controls button:active { transform: scale(.93); }
-
-    #controls button:focus-visible, #ghost:focus-visible {
-      outline: 2px solid #ffe8bb;
-      outline-offset: 3px;
-    }
-
-    #controls button[data-direction="up"] { grid-column: 2; grid-row: 1; }
-    #controls button[data-direction="left"] { grid-column: 1; grid-row: 2; }
-    #controls button[data-direction="down"] { grid-column: 2; grid-row: 2; }
-    #controls button[data-direction="right"] { grid-column: 3; grid-row: 2; }
-
-    @media (max-width: 600px) {
-      .moon { top: 13%; width: 68px; left: calc(50% - 34px); }
-      .trunk.mid-left { left: 10%; }
-      .trunk.mid-right { right: 10%; }
-      #story { bottom: 130px; max-width: 300px; margin: auto; right: 0; left: 0; }
-      #controls {
-        right: 18px;
-        bottom: 20px;
-        grid-template-columns: repeat(3, 43px);
-        grid-template-rows: repeat(2, 43px);
-        gap: 5px;
-      }
-      #controls button { width: 43px; height: 43px; border-radius: 14px; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: .01ms !important;
-        animation-iteration-count: 1 !important;
-        scroll-behavior: auto !important;
-      }
-      #ghost { transition: none; }
-    }
+    :root { --warm: #fff1d8; --mint: #d7f5d9; }
+    body { margin: 0; overflow: hidden; background: #132b37; color: var(--warm); font-family: Georgia, 'Times New Roman', serif; }
+    #scene { position: relative; width: 100vw; height: 100vh; height: 100dvh; overflow: hidden; isolation: isolate; background: #253e50; }
+    #world { position: absolute; top: 0; left: 0; overflow: hidden; transform-origin: top left; will-change: transform; background:
+      radial-gradient(ellipse at 50% 31%,rgba(255,225,180,.55),transparent 12%),
+      radial-gradient(ellipse at 50% 47%,rgba(197,225,188,.32),transparent 33%),
+      linear-gradient(180deg,#293d55 0%,#526777 24%,#7a9a87 44%,#496f5d 68%,#1c3934 100%); }
+    #world::before { content:""; position:absolute; inset:0; z-index:30; pointer-events:none; background:radial-gradient(ellipse at center,transparent 42%,rgba(10,25,32,.43) 100%),linear-gradient(0deg,rgba(9,27,25,.42),transparent 55%); }
+    #world::after { content:""; position:absolute; inset:0; z-index:31; pointer-events:none; opacity:.19; background-image:radial-gradient(rgba(255,246,221,.5) .7px,transparent .8px); background-size:7px 7px; mix-blend-mode:soft-light; }
+    .moon { position:absolute; z-index:0; left:48%; top:8%; width:clamp(70px,8vw,126px); aspect-ratio:1; border-radius:50%; background:radial-gradient(circle at 36% 30%,#fffbe5,#f2d9ad 72%); box-shadow:0 0 44px 14px rgba(255,231,183,.24),0 0 190px 90px rgba(255,227,182,.18); }
+    .light-shaft { position:absolute; z-index:1; top:9%; left:42%; width:28%; height:74%; opacity:.2; transform:rotate(8deg); transform-origin:top; clip-path:polygon(39% 0,62% 0,100% 100%,0 100%); background:linear-gradient(rgba(255,238,193,.75),transparent); filter:blur(13px); }
+    .ridge { position:absolute; z-index:1; left:-8%; width:116%; height:34%; border-radius:50% 50% 0 0 / 28% 28% 0 0; background:linear-gradient(180deg,#748b79,#476a5a); }
+    .ridge.far { top:38%; opacity:.52; transform:scaleX(1.2); }
+    .ridge.near { top:51%; opacity:.52; background:linear-gradient(180deg,#456858,#2b5047); }
+    .trail { position:absolute; z-index:2; inset:0; overflow:visible; opacity:.8; }
+    .trail path { fill:none; stroke:#c4b79a; stroke-opacity:.26; stroke-width:210; stroke-linecap:round; filter:blur(20px); }
+    .trail .glow { stroke:#f3dfb5; stroke-opacity:.14; stroke-width:100; filter:blur(31px); }
+    #forest-back, #forest-front, #sprites { position:absolute; inset:0; pointer-events:none; }
+    .tree { position:absolute; transform:translate(-50%,-50%); transform-origin:center bottom; }
+    .tree .crown { position:absolute; left:50%; top:0; transform:translateX(-50%); width:var(--crown); height:var(--crown); border-radius:47% 53% 48% 52%; background:
+      radial-gradient(ellipse at 36% 29%,rgba(184,205,151,.62) 0 5%,transparent 5.8%),
+      radial-gradient(ellipse at 68% 40%,rgba(147,184,130,.65) 0 8%,transparent 8.8%),
+      radial-gradient(ellipse at 43% 66%,rgba(101,151,113,.76) 0 15%,transparent 15.8%),
+      radial-gradient(ellipse at 67% 70%,rgba(81,132,102,.84) 0 21%,transparent 22%),
+      radial-gradient(ellipse at 48% 47%,#67896d 0 38%,#456b5b 67%,transparent 69%);
+      filter:drop-shadow(0 8px 12px rgba(13,30,31,.23)); }
+    .tree .trunk { position:absolute; left:50%; top:calc(var(--crown) * .63); width:var(--trunk); height:var(--height); transform:translateX(-50%); border-radius:48% 52% 0 0; background:linear-gradient(90deg,#243832,#485744 26%,#766c50 45%,#4a5540 62%,#253831); box-shadow:inset 8px 0 12px rgba(12,26,26,.28),inset -5px 0 9px rgba(14,30,27,.3); }
+    .tree .trunk::before { content:""; position:absolute; inset:12% 20% 0; opacity:.24; background:repeating-linear-gradient(91deg,transparent 0 11px,rgba(214,194,148,.5) 12px,transparent 14px 21px); }
+    .tree .branch { position:absolute; z-index:-1; top:calc(var(--crown) * .56); left:50%; width:calc(var(--crown) * .62); height:calc(var(--trunk) * .85); border-radius:50%; background:linear-gradient(90deg,#36433b,#6b6950,#384239); transform:translateX(-50%) rotate(var(--lean)); transform-origin:center; }
+    #forest-front .tree .crown { background:
+      radial-gradient(ellipse at 33% 30%,rgba(194,211,155,.73) 0 5%,transparent 5.8%),
+      radial-gradient(ellipse at 71% 37%,rgba(153,190,133,.74) 0 9%,transparent 9.8%),
+      radial-gradient(ellipse at 39% 67%,rgba(108,158,118,.85) 0 17%,transparent 17.8%),
+      radial-gradient(ellipse at 69% 72%,rgba(74,126,96,.9) 0 22%,transparent 23%),
+      radial-gradient(ellipse at 49% 48%,#72936f 0 38%,#426957 67%,transparent 69%); }
+    #forest-front .tree .trunk { background:linear-gradient(90deg,#152c2d,#3c4c3b 28%,#746649 47%,#3d4a37 68%,#182e2d); }
+    .vine { position:absolute; z-index:8; width:2px; border-radius:50%; transform-origin:top; background:linear-gradient(#b1c48b,rgba(151,190,129,.08)); opacity:.65; }
+    .vine::before,.vine::after { content:""; position:absolute; width:14px; height:7px; border-radius:100% 0 100% 0; background:#77966e; }
+    .vine::before { left:-12px; top:35%; transform:rotate(25deg); }
+    .vine::after { left:2px; top:66%; transform:scaleX(-1) rotate(25deg); }
+    .mushroom { position:absolute; z-index:7; width:var(--size); height:calc(var(--size) * .85); transform:translate(-50%,-50%); filter:drop-shadow(0 5px 7px rgba(15,26,27,.35)); animation:shroom-sway 5s ease-in-out infinite; animation-delay:var(--delay); }
+    .cap { position:absolute; z-index:2; left:0; top:0; width:100%; height:59%; border-radius:55% 55% 35% 35% / 88% 88% 35% 35%; background:
+      radial-gradient(ellipse at 34% 28%,#ffe2cc 0 4%,transparent 4.8%),radial-gradient(ellipse at 68% 35%,#ffe4c7 0 4%,transparent 4.8%),radial-gradient(ellipse at 49% 53%,#ffc6b0 0 5%,transparent 5.8%),linear-gradient(155deg,#ffc2ac,#e9858e 63%,#ba6679); box-shadow:inset 0 6px 10px rgba(255,244,216,.35),0 3px 12px rgba(15,31,29,.18); }
+    .stalk { position:absolute; left:38%; bottom:0; width:25%; height:57%; border-radius:35% 35% 20% 20%; background:linear-gradient(90deg,#bfbea0,#fff1d5 50%,#d4c8ab); }
+    .mushroom.blue .cap { background:radial-gradient(ellipse at 34% 28%,#f2e6ff 0 4%,transparent 4.8%),radial-gradient(ellipse at 70% 35%,#e9e1ff 0 4%,transparent 4.8%),linear-gradient(155deg,#d7c4ff,#a192dd 63%,#7673ae); }
+    .mushroom.gold .cap { background:radial-gradient(ellipse at 34% 28%,#fff2ca 0 4%,transparent 4.8%),radial-gradient(ellipse at 70% 35%,#fff0bf 0 4%,transparent 4.8%),linear-gradient(155deg,#ffe7a7,#e6bb6d 63%,#ae8550); }
+    .mushroom.glow { filter:drop-shadow(0 0 15px rgba(255,194,179,.7)) drop-shadow(0 4px 6px rgba(15,26,27,.3)); }
+    @keyframes shroom-sway { 0%,100%{translate:0 0} 50%{translate:0 -3px} }
+    .fern { position:absolute; z-index:8; width:calc(56px * var(--scale)); height:calc(62px * var(--scale)); transform:translate(-50%,-50%); }
+    .fern::before { content:""; position:absolute; left:50%; bottom:0; width:2px; height:100%; background:#8bb081; transform:rotate(-8deg); }
+    .fern i { position:absolute; left:calc(50% - 20px); top:calc(var(--n) * 7px); width:24px; height:10px; border-radius:100% 0 100% 0; background:linear-gradient(135deg,#bbd293,#568567); transform:rotate(calc(var(--n) * -8deg)); }
+    .fern i:nth-child(even) { left:50%; transform:scaleX(-1) rotate(calc(var(--n) * -8deg)); }
+    .flower { position:absolute; z-index:9; width:9px; height:9px; border-radius:50%; transform:translate(-50%,-50%); background:#ffe0e7; box-shadow:0 -7px #fff0e9,7px 0 #f8cbdc,0 7px #fff0e9,-7px 0 #f8cbdc,0 0 12px rgba(255,205,220,.7); }
+    .flower::after { content:""; position:absolute; inset:3px; border-radius:50%; background:#f5d28c; }
+    .fairy { position:absolute; z-index:10; width:12px; height:12px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#fff,#fff4bd 38%,#d2ffe2 72%); box-shadow:0 0 13px 5px rgba(218,255,214,.62),0 0 32px 8px rgba(233,249,187,.25); animation:fairy-flight var(--time) ease-in-out infinite alternate; animation-delay:var(--delay); }
+    .fairy::before,.fairy::after { content:""; position:absolute; top:2px; width:12px; height:7px; border-radius:100% 5% 100% 5%; background:rgba(211,246,255,.58); filter:blur(.4px); animation:wing .4s ease-in-out infinite alternate; }
+    .fairy::before { right:5px; transform:rotate(25deg); }.fairy::after { left:5px; transform:scaleX(-1) rotate(25deg); }
+    @keyframes fairy-flight { from{translate:0 0;opacity:.55} to{translate:var(--dx) var(--dy);opacity:1} }
+    @keyframes wing { to{scale:.68 .7;opacity:.55} }
+    .wisp { position:absolute; z-index:9; width:9px; height:9px; border-radius:50%; background:#c9f8e0; box-shadow:0 0 13px 6px rgba(166,255,213,.42); animation:wisp-dance 6s ease-in-out infinite alternate; animation-delay:var(--delay); }
+    @keyframes wisp-dance { to{transform:translate(24px,-28px) scale(.65);opacity:.42} }
+    .sprite-creature { position:absolute; z-index:11; width:26px; height:24px; border-radius:54% 46% 45% 55%; background:radial-gradient(circle at 37% 34%,#f3dfab,#a9b990 64%,#627e70); box-shadow:0 0 15px rgba(224,241,182,.3); animation:spirit-hop 4s ease-in-out infinite; }
+    .sprite-creature::before { content:""; position:absolute; left:5px; top:9px; width:3px; height:4px; border-radius:50%; background:#283b42; box-shadow:9px 0 #283b42; }
+    .sprite-creature::after { content:""; position:absolute; top:-7px; left:3px; width:8px; height:11px; border-radius:100% 0 0 0; border-left:2px solid #a9b990; transform:rotate(-21deg); box-shadow:12px 1px 0 -1px #a9b990; }
+    @keyframes spirit-hop { 0%,82%,100%{translate:0 0} 88%{translate:0 -10px} 94%{translate:3px 0} }
+    .mist { position:absolute; z-index:13; width:clamp(210px,24vw,430px); height:95px; border-radius:50%; background:rgba(207,233,218,.21); filter:blur(25px); animation:mist-drift 38s linear infinite; animation-delay:var(--delay); }
+    @keyframes mist-drift { from{translate:-28vw 0} to{translate:135vw 0} }
+    #ghost { position:absolute; z-index:15; width:54px; height:62px; transform:translate(-50%,-50%); filter:drop-shadow(0 0 12px rgba(213,251,242,.58)); cursor:pointer; transition:left .3s ease,top .3s ease; animation:ghost-float 3.6s ease-in-out infinite; }
+    .ghost-body { position:relative; width:100%; height:100%; border-radius:50% 50% 42% 42%; background:radial-gradient(ellipse at 36% 22%,#fff 0 9%,#f0f4e8 43%,#b9dfd4 100%); box-shadow:inset -7px -4px 12px rgba(74,136,139,.18),inset 5px 3px 12px rgba(255,255,255,.92); clip-path:polygon(0 0,100% 0,100% 100%,84% 91%,68% 100%,50% 91%,32% 100%,15% 91%,0 100%); }
+    .eye { position:absolute; top:35%; width:5px; height:8px; border-radius:50%; background:#344a56; }.eye.left{left:34%}.eye.right{right:34%}
+    .cheek { position:absolute; top:50%; width:8px; height:4px; border-radius:50%; background:rgba(233,151,155,.62); filter:blur(1px); }.cheek.left{left:20%}.cheek.right{right:20%}
+    @keyframes ghost-float { 0%,100%{margin-top:0} 50%{margin-top:-5px} }
+    @keyframes hello { 25%{rotate:-9deg} 75%{rotate:9deg} }
+    #ghost.wiggle { animation:hello .55s ease; }
+    .brand { position:fixed; z-index:40; top:24px; left:clamp(20px,4vw,54px); display:flex; align-items:center; gap:10px; color:rgba(255,244,222,.89); font:600 11px/1.2 Georgia,serif; letter-spacing:.2em; text-transform:uppercase; text-shadow:0 2px 12px #172f3a; pointer-events:none; }
+    .brand-mark { display:grid; width:30px; height:30px; place-items:center; border:1px solid rgba(255,244,222,.38); border-radius:50%; color:#ffe3b7; font-size:16px; }
+    #story { position:fixed; z-index:40; top:27px; left:50%; max-width:40vw; margin:0; transform:translateX(-50%); color:#fff1dc; font-size:15px; letter-spacing:.03em; text-shadow:0 2px 12px #172f3a; text-align:center; pointer-events:none; }
+    #controls { position:fixed; z-index:40; right:clamp(18px,4vw,42px); bottom:clamp(20px,4vh,38px); display:grid; grid-template-columns:repeat(3,46px); grid-template-rows:repeat(2,46px); gap:6px; }
+    #controls button { display:grid; width:46px; height:46px; place-items:center; border:1px solid rgba(255,244,224,.28); border-radius:15px; background:rgba(21,45,53,.48); color:#fff4df; font-size:18px; backdrop-filter:blur(10px); cursor:pointer; touch-action:manipulation; transition:background .18s,transform .18s; }
+    #controls button:hover,#controls button:focus-visible { background:rgba(255,239,213,.22); } #controls button:active{transform:scale(.93)}
+    #controls button:focus-visible,#ghost:focus-visible{outline:2px solid #ffe8bb;outline-offset:3px}
+    [data-direction="up"]{grid-column:2;grid-row:1}[data-direction="left"]{grid-column:1;grid-row:2}[data-direction="down"]{grid-column:2;grid-row:2}[data-direction="right"]{grid-column:3;grid-row:2}
+    @media(max-width:620px){#story{top:auto;bottom:120px;left:20px;right:20px;max-width:none;transform:none;font-size:14px}.brand{font-size:10px}#controls{grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,42px)}#controls button{width:42px;height:42px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}#ghost{transition:none}}
   </style>
 </head>
 <body>
-  <main id="scene" aria-label="A quiet walk through a moonlit mushroom forest">
-    <div class="moon" aria-hidden="true"></div>
-    <div class="distant-hill" aria-hidden="true"></div>
-    <div class="path" aria-hidden="true"></div>
-    <div class="trunk left" aria-hidden="true"></div>
-    <div class="trunk right" aria-hidden="true"></div>
-    <div class="trunk mid-left" aria-hidden="true"></div>
-    <div class="trunk mid-right" aria-hidden="true"></div>
-    <div class="canopy" aria-hidden="true"></div>
-    <div id="flora" aria-hidden="true"></div>
-    <div id="atmosphere" aria-hidden="true"></div>
-
-    <div class="brand" aria-hidden="true">
-      <span class="brand-mark">✦</span> Moonmoss forest
-    </div>
-
-    <div id="ghost" role="button" tabindex="0" aria-label="Say hello to your ghost">
-      <div class="ghost-body" aria-hidden="true">
-        <span class="eye left"></span>
-        <span class="eye right"></span>
-        <span class="cheek left"></span>
-        <span class="cheek right"></span>
+  <main id="scene" aria-label="Wander through the Moonmoss forest">
+    <div id="world" aria-hidden="true">
+      <div class="moon"></div><div class="light-shaft"></div><div class="ridge far"></div><div class="ridge near"></div>
+      <svg class="trail" viewBox="0 0 2400 1500" preserveAspectRatio="none" aria-hidden="true">
+        <path class="glow" d="M1260 1500 C850 1270 1640 1130 1210 930 S820 660 1210 470 S1500 240 1180 0"/>
+        <path d="M1260 1500 C850 1270 1640 1130 1210 930 S820 660 1210 470 S1500 240 1180 0"/>
+      </svg>
+      <div id="forest-back"></div><div id="sprites"></div><div id="forest-front"></div>
+      <div id="ghost" role="button" tabindex="0" aria-label="Say hello to your forest spirit">
+        <div class="ghost-body" aria-hidden="true"><span class="eye left"></span><span class="eye right"></span><span class="cheek left"></span><span class="cheek right"></span></div>
       </div>
     </div>
-
-    <p id="story" aria-live="polite">The forest is quiet tonight. Take your time.</p>
-
-    <nav id="controls" aria-label="Move through the forest">
-      <button type="button" data-direction="left" aria-label="Move left">←</button>
-      <button type="button" data-direction="up" aria-label="Move up">↑</button>
-      <button type="button" data-direction="down" aria-label="Move down">↓</button>
-      <button type="button" data-direction="right" aria-label="Move right">→</button>
+    <div class="brand" aria-hidden="true"><span class="brand-mark">✦</span> Moonmoss forest</div>
+    <p id="story" aria-live="polite">Follow the fireflies, and see where the old trail leads.</p>
+    <nav id="controls" aria-label="Wander through the forest">
+      <button type="button" data-direction="left" aria-label="Walk left">←</button><button type="button" data-direction="up" aria-label="Walk deeper into the forest">↑</button><button type="button" data-direction="down" aria-label="Walk toward the forest entrance">↓</button><button type="button" data-direction="right" aria-label="Walk right">→</button>
     </nav>
   </main>
-
   <script>
     (() => {
       const scene = document.getElementById('scene');
+      const world = document.getElementById('world');
       const ghost = document.getElementById('ghost');
       const story = document.getElementById('story');
-      const flora = document.getElementById('flora');
-      const atmosphere = document.getElementById('atmosphere');
-      const ghostName = (window.prompt('What shall we call your little forest spirit?') || '').trim() || 'Mochi';
-      let x = window.innerWidth / 2;
-      let y = window.innerHeight * .56;
+      const back = document.getElementById('forest-back');
+      const front = document.getElementById('forest-front');
+      const sprites = document.getElementById('sprites');
+      const ghostName = (prompt('Name your little forest spirit?') || '').trim() || 'Mochi';
+      let viewW, viewH, worldW, worldH, x, y;
 
-      ghost.setAttribute('aria-label', `Say hello to ${ghostName}`);
-      ghost.style.left = `${x}px`;
-      ghost.style.top = `${y}px`;
+      function placeCamera() {
+        const bounds = scene.getBoundingClientRect();
+        viewW = bounds.width; viewH = bounds.height;
+        worldW = viewW * 2.6; worldH = viewH * 1.9;
+        world.style.width = `${worldW}px`; world.style.height = `${worldH}px`;
+        x = x == null ? worldW * .5 : Math.max(55, Math.min(worldW - 55, x));
+        y = y == null ? worldH * .64 : Math.max(80, Math.min(worldH - 60, y));
+        ghost.style.left = `${x}px`; ghost.style.top = `${y}px`;
+        const cameraX = Math.max(viewW - worldW, Math.min(0, viewW * .5 - x));
+        const cameraY = Math.max(viewH - worldH, Math.min(0, viewH * .56 - y));
+        world.style.transform = `translate(${cameraX}px, ${cameraY}px)`;
+        ghost.style.zIndex = String(4 + Math.round((y / worldH) * 16));
+        const spiritSize = 46 + Math.round((y / worldH) * 24);
+        ghost.style.width = `${spiritSize}px`;
+        ghost.style.height = `${spiritSize * 1.15}px`;
+      }
 
       function move(direction) {
-        const step = 32;
-        const bounds = scene.getBoundingClientRect();
-
+        const step = Math.min(viewW, viewH) * .055;
         if (direction === 'left') x -= step;
         if (direction === 'right') x += step;
         if (direction === 'up') y -= step;
         if (direction === 'down') y += step;
-
-        x = Math.max(32, Math.min(bounds.width - 32, x));
-        y = Math.max(52, Math.min(bounds.height - 40, y));
-        ghost.style.left = `${x}px`;
-        ghost.style.top = `${y}px`;
+        placeCamera();
+        if (Math.random() < .2) {
+          const lines = ['A tiny bell rings somewhere in the mist.', 'A blue fairy darts between the branches.', 'The moss gives off a soft, starry glow.', 'You hear sleepy wings in the treetops.', 'The forest seems to know your name.'];
+          story.textContent = lines[Math.floor(Math.random() * lines.length)];
+        }
       }
-
       function greet() {
-        ghost.classList.remove('wiggle');
-        void ghost.offsetWidth;
-        ghost.classList.add('wiggle');
-        story.textContent = `${ghostName} gives you a little wave.`;
+        ghost.classList.remove('wiggle'); void ghost.offsetWidth; ghost.classList.add('wiggle');
+        story.textContent = `${ghostName} waves to the little spirits.`;
       }
-
-      document.querySelectorAll('#controls button').forEach(button =>
-        button.addEventListener('click', () => move(button.dataset.direction))
-      );
-
+      document.querySelectorAll('#controls button').forEach(button => button.addEventListener('click', () => move(button.dataset.direction)));
       ghost.addEventListener('click', greet);
-      ghost.addEventListener('keydown', event => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          greet();
-        }
-      });
-
+      ghost.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); greet(); } });
       window.addEventListener('keydown', event => {
-        const keys = {
-          ArrowLeft: 'left',
-          ArrowRight: 'right',
-          ArrowUp: 'up',
-          ArrowDown: 'down'
-        };
-
-        if (keys[event.key] && !event.repeat) {
-          event.preventDefault();
-          move(keys[event.key]);
-        }
+        const keys = {ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'};
+        if (keys[event.key] && !event.repeat) { event.preventDefault(); move(keys[event.key]); }
       });
 
-      window.addEventListener('resize', () => {
-        const bounds = scene.getBoundingClientRect();
-        x = Math.max(32, Math.min(bounds.width - 32, x));
-        y = Math.max(52, Math.min(bounds.height - 40, y));
-        ghost.style.left = `${x}px`;
-        ghost.style.top = `${y}px`;
-      });
-
-      function add(className, parent, count, setup) {
-        for (let i = 0; i < count; i++) {
-          const element = document.createElement('div');
-          element.className = className;
-          element.setAttribute('aria-hidden', 'true');
-          setup(element, i);
-          parent.appendChild(element);
-        }
+      function addTree(layer, px, py, scale, i) {
+        const tree = document.createElement('div'); tree.className = 'tree';
+        const crownSize = 145 * scale, trunkWidth = 22 * scale, trunkHeight = 180 * scale;
+        tree.style.left = `${worldW * px}px`; tree.style.top = `${worldH * py}px`;
+        tree.style.width = `${crownSize}px`; tree.style.height = `${crownSize * .63 + trunkHeight}px`;
+        tree.style.setProperty('--crown', `${crownSize}px`); tree.style.setProperty('--trunk', `${trunkWidth}px`); tree.style.setProperty('--height', `${trunkHeight}px`);
+        tree.style.setProperty('--lean', `${(Math.random() * 30 - 15).toFixed(1)}deg`);
+        tree.style.opacity = `${.55 + Math.random() * .4}`;
+        tree.style.zIndex = String(2 + Math.round(py * 10));
+        tree.innerHTML = '<span class="branch"></span><span class="trunk"></span><span class="crown"></span>';
+        layer.appendChild(tree);
       }
-
-      add('tree', flora, 17, element => {
-        const xPos = 4 + Math.random() * 92;
-        const scale = .48 + Math.random() * .95;
-
-        element.style.left = `${xPos}%`;
-        element.style.top = `${45 + Math.random() * 47}%`;
-        element.style.setProperty('--scale', scale.toFixed(2));
-        element.style.setProperty('--opacity', (.52 + Math.random() * .44).toFixed(2));
-
-        if (xPos > 37 && xPos < 63 && scale > .85) {
-          element.style.opacity = '.38';
-        }
-      });
-
-      add('mushroom', flora, 43, (element, i) => {
-        const size = 20 + Math.random() * 40;
-
-        element.style.left = `${3 + Math.random() * 94}%`;
-        element.style.top = `${59 + Math.random() * 39}%`;
-        element.style.setProperty('--size', `${size}px`);
-        element.style.setProperty('--delay', `${-Math.random() * 5}s`);
-
-        if (i % 5 === 0) element.classList.add('blue');
-        else if (i % 7 === 0) element.classList.add('gold');
-
-        if (i % 4 === 0) element.classList.add('glow');
-
-        element.innerHTML = '<span class="stem"></span><span class="cap"></span>';
-      });
-
-      add('grass', flora, 100, element => {
-        element.style.left = `${Math.random() * 100}%`;
-        element.style.top = `${70 + Math.random() * 33}%`;
-        element.style.setProperty('--scale', (.45 + Math.random() * 1.15).toFixed(2));
-        element.style.setProperty('--delay', `${-Math.random() * 5}s`);
-      });
-
-      add('flower', flora, 32, element => {
-        element.style.left = `${Math.random() * 100}%`;
-        element.style.top = `${75 + Math.random() * 22}%`;
-      });
-
-      add('firefly', atmosphere, 36, element => {
-        element.style.left = `${Math.random() * 100}%`;
-        element.style.top = `${18 + Math.random() * 70}%`;
-        element.style.setProperty('--dx', `${Math.round(Math.random() * 55 - 28)}px`);
-        element.style.setProperty('--dy', `${Math.round(Math.random() * 60 - 30)}px`);
-        element.style.setProperty('--duration', `${5 + Math.random() * 8}s`);
-        element.style.setProperty('--delay', `${-Math.random() * 10}s`);
-      });
-
-      add('fog', atmosphere, 5, element => {
-        element.style.left = `${Math.random() * 100}%`;
-        element.style.top = `${54 + Math.random() * 38}%`;
-        element.style.setProperty('--delay', `${-Math.random() * 45}s`);
-      });
+      placeCamera();
+      // Tall, misty silhouettes establish the deep background.
+      for (let i=0;i<58;i++) {
+        const px = Math.random(), py = .31 + Math.random() * .53;
+        addTree(back, px, py, .38 + Math.random() * .62, i);
+      }
+      // Closer trunks frame the trail and grow in front of the wandering spirit.
+      for (let i=0;i<34;i++) {
+        let px = Math.random();
+        if (px > .4 && px < .6) px = Math.random() < .5 ? Math.random() * .38 : .62 + Math.random() * .38;
+        const py = .59 + Math.random() * .37;
+        addTree(front, px, py, .72 + Math.random() * 1.05, i);
+      }
+      function plant(className, px, py, parent, size) {
+        const el = document.createElement('div'); el.className = className;
+        el.style.left = `${worldW * px}px`; el.style.top = `${worldH * py}px`;
+        el.style.zIndex = String(4 + Math.round(py * 13));
+        if (size) el.style.setProperty('--size', `${size}px`);
+        el.style.setProperty('--delay', `${-Math.random() * 8}s`);
+        parent.appendChild(el); return el;
+      }
+      for (let i=0;i<150;i++) {
+        const px=Math.random(), py=.56+Math.random()*.42, size=20+Math.random()*56;
+        const mushroom=plant('mushroom',px,py,front,size);
+        if(i%6===0)mushroom.classList.add('blue'); else if(i%8===0)mushroom.classList.add('gold');
+        if(i%3===0)mushroom.classList.add('glow');
+        mushroom.innerHTML='<span class="stalk"></span><span class="cap"></span>';
+      }
+      for(let i=0;i<90;i++){
+        const fern=plant('fern',Math.random(),.66+Math.random()*.35,front);
+        fern.style.setProperty('--scale',(.4+Math.random()*1.2).toFixed(2));
+        for(let n=0;n<5;n++){const leaf=document.createElement('i');leaf.style.setProperty('--n',n);fern.appendChild(leaf);}
+      }
+      for(let i=0;i<60;i++) plant('flower',Math.random(),.76+Math.random()*.22,front);
+      for(let i=0;i<38;i++){
+        const fairy=plant('fairy',Math.random(),.16+Math.random()*.7,sprites);
+        fairy.style.setProperty('--dx',`${Math.round(Math.random()*190-95)}px`);
+        fairy.style.setProperty('--dy',`${Math.round(Math.random()*130-65)}px`);
+        fairy.style.setProperty('--time',`${5+Math.random()*9}s`);
+      }
+      for(let i=0;i<22;i++) plant('wisp',Math.random(),.2+Math.random()*.68,sprites);
+      for(let i=0;i<12;i++){
+        const creature=plant('sprite-creature',Math.random(),.48+Math.random()*.4,sprites);
+        creature.style.animationDelay=`${-Math.random()*4}s`;
+      }
+      for(let i=0;i<16;i++){
+        const vine=document.createElement('div'); vine.className='vine';
+        vine.style.left=`${Math.random()*worldW}px`; vine.style.top=`${Math.random()*worldH*.48}px`;
+        vine.style.height=`${65+Math.random()*190}px`; vine.style.transform=`rotate(${Math.random()*24-12}deg)`;
+        back.appendChild(vine);
+      }
+      for(let i=0;i<9;i++){
+        const mist=document.createElement('div'); mist.className='mist';
+        mist.style.left=`${Math.random()*worldW}px`; mist.style.top=`${worldH*(.45+Math.random()*.43)}px`;
+        mist.style.setProperty('--delay',`${-Math.random()*38}s`); sprites.appendChild(mist);
+      }
+      window.addEventListener('resize',placeCamera);
+      placeCamera();
+      ghost.setAttribute('aria-label',`Say hello to ${ghostName}`);
     })();
   </script>
 </body>
 </html>
+```
