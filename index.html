@@ -1,326 +1,694 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dreamy Ghost Forest Adventure</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#102b3a">
+  <title>Moonmoss — A quiet forest walk</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap');
 
-<style>
+    :root { color-scheme: dark; --cream: #fff3d9; --mint: #c5f4dd; --lavender: #d7c9ff; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #102b3a;
+      color: var(--cream);
+      font-family: 'DM Sans', sans-serif;
+    }
 
-body{
-margin:0;
-overflow-x:hidden;
-font-family:Arial, sans-serif;
-background:#021c1a;
-color:white;
-}
+    #scene {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      isolation: isolate;
+      background:
+        radial-gradient(ellipse at 52% 36%, rgba(255,217,171,.4), transparent 8%),
+        radial-gradient(ellipse at 53% 49%, rgba(181,201,193,.35), transparent 27%),
+        linear-gradient(180deg, #263c59 0%, #496579 31%, #638879 57%, #355e55 77%, #183a38 100%);
+    }
 
-#scene{
-position:relative;
-width:100vw;
-height:100vh;
-overflow:hidden;
-background:radial-gradient(circle at center,#063d36,#021c1a);
-}
+    #scene::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 51% 40%, transparent 0 16%, rgba(16,31,45,.14) 52%, rgba(9,24,34,.58) 100%),
+        linear-gradient(0deg, rgba(7,27,26,.5), transparent 44%);
+    }
 
-/* story text */
+    #scene::after {
+      content: "";
+      position: absolute;
+      z-index: 7;
+      pointer-events: none;
+      inset: 0;
+      opacity: .22;
+      background-image: radial-gradient(rgba(255,255,255,.4) .65px, transparent .65px);
+      background-size: 5px 5px;
+      mix-blend-mode: soft-light;
+    }
 
-#story{
-position:absolute;
-bottom:120px;
-width:100%;
-text-align:center;
-font-size:20px;
-z-index:20;
-}
+    .moon {
+      position: absolute;
+      z-index: 0;
+      top: 10%;
+      left: calc(50% - 47px);
+      width: 94px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: radial-gradient(circle at 36% 32%, #fff8df, #f3d9b1 70%);
+      box-shadow: 0 0 40px 13px rgba(255,231,184,.24), 0 0 130px 55px rgba(255,228,186,.12);
+    }
 
-/* controls */
+    .moon::after {
+      content: "";
+      position: absolute;
+      inset: -37px;
+      border-radius: 50%;
+      background: rgba(255,235,201,.035);
+    }
 
-#controls{
-position:absolute;
-bottom:40px;
-width:100%;
-display:flex;
-justify-content:center;
-gap:20px;
-z-index:20;
-}
+    .distant-hill {
+      position: absolute;
+      z-index: 1;
+      right: -10%;
+      bottom: 16%;
+      left: -10%;
+      height: 30%;
+      border-radius: 50% 50% 0 0 / 15% 15% 0 0;
+      background: linear-gradient(180deg, #638578, #3b665d);
+      filter: blur(1px);
+    }
 
-button{
-background:rgba(255,255,255,0.15);
-border:none;
-padding:14px 18px;
-border-radius:12px;
-color:white;
-font-size:18px;
-cursor:pointer;
-}
+    .path {
+      position: absolute;
+      z-index: 2;
+      left: 50%;
+      bottom: -16%;
+      width: min(54vw, 570px);
+      height: 65%;
+      transform: translateX(-50%);
+      clip-path: polygon(43% 0, 57% 0, 100% 100%, 0 100%);
+      background:
+        linear-gradient(90deg, rgba(191,177,150,.04), rgba(219,202,171,.24) 48%, rgba(191,177,150,.04)),
+        linear-gradient(180deg, rgba(198,193,167,.05), rgba(202,187,153,.29));
+      filter: blur(1px);
+    }
 
-/* ghost */
+    .path::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 30%, rgba(255,237,190,.36), transparent 60%);
+    }
 
-#ghost{
-position:absolute;
-left:50%;
-top:50%;
-width:32px;
-height:32px;
-transform:translate(-50%,-50%);
-z-index:10;
-}
+    .canopy {
+      position: absolute;
+      z-index: 6;
+      top: -16%;
+      left: -7%;
+      width: 114%;
+      height: 43%;
+      pointer-events: none;
+      opacity: .92;
+      background:
+        radial-gradient(ellipse at 2% 0%, #101f2b 0 20%, transparent 20.5%),
+        radial-gradient(ellipse at 16% -4%, #152a35 0 19%, transparent 19.5%),
+        radial-gradient(ellipse at 33% -10%, #1b3039 0 17%, transparent 17.5%),
+        radial-gradient(ellipse at 50% -13%, #203640 0 15%, transparent 15.5%),
+        radial-gradient(ellipse at 68% -6%, #192d38 0 18%, transparent 18.5%),
+        radial-gradient(ellipse at 87% -4%, #142833 0 20%, transparent 20.5%),
+        radial-gradient(ellipse at 103% 0%, #10232e 0 20%, transparent 20.5%);
+      filter: drop-shadow(0 12px 14px rgba(10,26,34,.25));
+    }
 
-.ghost-body{
-width:100%;
-height:100%;
-background:white;
-border-radius:50% 50% 15% 15%;
-box-shadow:0 0 10px white;
-}
+    .trunk {
+      position: absolute;
+      z-index: 3;
+      top: -8%;
+      width: clamp(55px, 9vw, 150px);
+      height: 115%;
+      border-radius: 40% 45% 0 0;
+      transform-origin: top;
+      background: linear-gradient(90deg, #14272d, #31433d 24%, #4a5548 45%, #283d39 70%, #172c32);
+      box-shadow: inset 12px 0 21px rgba(7,21,27,.38), inset -8px 0 16px rgba(7,21,27,.22), 12px 0 25px rgba(8,26,32,.14);
+    }
 
-.eye{
-position:absolute;
-width:4px;
-height:6px;
-background:black;
-top:10px;
-}
+    .trunk::before {
+      content: "";
+      position: absolute;
+      right: 12%;
+      bottom: 8%;
+      left: 15%;
+      height: 60%;
+      opacity: .28;
+      background: repeating-linear-gradient(93deg, transparent 0 15px, rgba(194,177,137,.4) 16px, transparent 18px 28px);
+      mask-image: linear-gradient(transparent, #000 20%, #000);
+    }
 
-.eye.left{left:9px;}
-.eye.right{right:9px;}
+    .trunk.left { left: -2%; transform: rotate(2deg); }
+    .trunk.right { right: -3%; transform: scaleX(-1) rotate(3deg); }
+    .trunk.mid-left { left: 19%; top: 8%; width: clamp(24px, 4vw, 62px); opacity: .58; transform: rotate(-2deg); }
+    .trunk.mid-right { right: 20%; top: 5%; width: clamp(25px, 4.5vw, 70px); opacity: .62; transform: scaleX(-1) rotate(1deg); }
 
-@keyframes wiggle{
-0%{transform:rotate(0deg);}
-25%{transform:rotate(-4deg);}
-50%{transform:rotate(4deg);}
-75%{transform:rotate(-4deg);}
-100%{transform:rotate(0deg);}
-}
+    #flora, #atmosphere { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 
-.wiggle{
-animation:wiggle 0.6s;
-}
+    .tree {
+      position: absolute;
+      z-index: 4;
+      width: calc(110px * var(--scale));
+      height: calc(170px * var(--scale));
+      transform: translate(-50%, -50%);
+      opacity: var(--opacity);
+      filter: drop-shadow(0 9px 10px rgba(8,28,27,.2));
+    }
 
-/* mushrooms */
+    .tree::before {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 45%;
+      width: 11%;
+      height: 57%;
+      border-radius: 50% 50% 0 0;
+      background: linear-gradient(90deg, #26382f, #76664c 45%, #3c4839);
+    }
 
-.mushroom{
-position:absolute;
-width:12px;
-height:10px;
-background:red;
-border-radius:6px 6px 0 0;
-}
+    .tree::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 25%;
+      border-radius: 48% 52% 46% 54%;
+      background:
+        radial-gradient(ellipse at 35% 34%, #759575 0 5%, transparent 5.5%),
+        radial-gradient(ellipse at 67% 28%, #63846c 0 13%, transparent 13.5%),
+        radial-gradient(ellipse at 32% 63%, #527766 0 18%, transparent 18.5%),
+        radial-gradient(ellipse at 66% 65%, #496c5f 0 22%, transparent 22.5%),
+        radial-gradient(ellipse at 50% 43%, #66866e 0 32%, #3e6758 68%, transparent 70%);
+    }
 
-.mushroom::after{
-content:"";
-position:absolute;
-bottom:-6px;
-left:4px;
-width:4px;
-height:6px;
-background:white;
-}
+    .mushroom {
+      position: absolute;
+      z-index: 5;
+      width: calc(var(--size) * 1.1);
+      height: calc(var(--size) * .95);
+      transform: translate(-50%, -50%);
+      filter: drop-shadow(0 5px 7px rgba(10,22,25,.32));
+      animation: mushroom-breathe 5s ease-in-out infinite;
+      animation-delay: var(--delay);
+    }
 
-@keyframes wobble{
-0%{transform:rotate(-2deg);}
-50%{transform:rotate(2deg);}
-100%{transform:rotate(-2deg);}
-}
+    .mushroom .stem {
+      position: absolute;
+      z-index: 0;
+      left: 39%;
+      bottom: 0;
+      width: 23%;
+      height: 57%;
+      border-radius: 48% 48% 30% 30%;
+      background: linear-gradient(90deg, #d4c5a6, #fff0d2 48%, #e5d7b9);
+      box-shadow: inset -3px 0 5px rgba(93,78,65,.12);
+    }
 
-.mushroom{
-animation:wobble 2s infinite;
-}
+    .mushroom .cap {
+      position: absolute;
+      z-index: 1;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 62%;
+      border-radius: 58% 58% 38% 38% / 88% 88% 35% 35%;
+      background:
+        radial-gradient(ellipse at 34% 23%, #ffd6c6 0 3%, transparent 3.5%),
+        radial-gradient(ellipse at 69% 29%, #ffe2c4 0 3.5%, transparent 4%),
+        radial-gradient(ellipse at 51% 49%, #ffb5a2 0 6%, transparent 6.5%),
+        radial-gradient(ellipse at 28% 52%, #f8c5b3 0 3.5%, transparent 4%),
+        linear-gradient(160deg, #ffc7b1 3%, #eb8d96 58%, #c96d83);
+      box-shadow: inset 0 5px 8px rgba(255,247,215,.32), 0 4px 9px rgba(14,30,32,.15);
+    }
 
-/* trees */
+    .mushroom.blue .cap {
+      background:
+        radial-gradient(ellipse at 35% 25%, #f1e2ff 0 3%, transparent 3.5%),
+        radial-gradient(ellipse at 70% 33%, #e8e0ff 0 4%, transparent 4.5%),
+        linear-gradient(155deg, #d8c4ff, #a795e2 66%, #817ebd);
+    }
 
-.tree{
-position:absolute;
-width:12px;
-height:30px;
-}
+    .mushroom.gold .cap {
+      background:
+        radial-gradient(ellipse at 35% 25%, #fff2c9 0 3%, transparent 3.5%),
+        radial-gradient(ellipse at 67% 35%, #fff4d5 0 4%, transparent 4.5%),
+        linear-gradient(155deg, #ffe2a1, #e4b969 68%, #b18b54);
+    }
 
-.tree::before{
-content:"";
-position:absolute;
-bottom:0;
-left:4px;
-width:4px;
-height:12px;
-background:#4a2f1b;
-}
+    .mushroom.glow {
+      filter: drop-shadow(0 0 13px rgba(255,195,173,.55)) drop-shadow(0 5px 7px rgba(10,22,25,.25));
+    }
 
-.tree::after{
-content:"";
-position:absolute;
-bottom:10px;
-left:-6px;
-width:24px;
-height:20px;
-background:#0d5c3a;
-border-radius:50%;
-}
+    @keyframes mushroom-breathe {
+      0%, 100% { translate: 0 0; }
+      50% { translate: 0 -3px; }
+    }
 
-/* grass */
+    .grass {
+      position: absolute;
+      z-index: 6;
+      width: calc(14px * var(--scale));
+      height: calc(35px * var(--scale));
+      transform: translate(-50%, -50%);
+      transform-origin: bottom;
+      border-radius: 100% 0 100% 0;
+      background: linear-gradient(135deg, #9fc68c, #376f5e 72%);
+      animation: sway 6s ease-in-out infinite;
+      animation-delay: var(--delay);
+    }
 
-.grass{
-position:absolute;
-width:6px;
-height:6px;
-background:#2fa36b;
-}
+    .grass::after {
+      content: "";
+      position: absolute;
+      left: 7px;
+      width: 85%;
+      height: 80%;
+      border-radius: 100% 0;
+      background: linear-gradient(135deg, #b4ce93, #527f63);
+      transform: rotate(27deg);
+    }
 
-@keyframes sway{
-0%{transform:rotate(-5deg);}
-50%{transform:rotate(5deg);}
-100%{transform:rotate(-5deg);}
-}
+    .flower {
+      position: absolute;
+      z-index: 6;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: #ffd8dd;
+      box-shadow: 0 -7px #ffe6ec, 7px 0 #f9cbd8, 0 7px #ffe6ec, -7px 0 #f9cbd8, 0 0 10px rgba(255,209,220,.68);
+      animation: sway 5s ease-in-out infinite;
+    }
 
-.grass{
-animation:sway 3s infinite;
-}
+    .flower::after {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      background: #f4d48c;
+    }
 
-/* flowers */
+    @keyframes sway {
+      0%, 100% { rotate: -4deg; }
+      50% { rotate: 5deg; }
+    }
 
-.flower{
-position:absolute;
-width:6px;
-height:6px;
-background:pink;
-border-radius:50%;
-animation:sway 3s infinite;
-}
+    .firefly {
+      position: absolute;
+      z-index: 9;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #fff4b6;
+      box-shadow: 0 0 7px 3px rgba(255,239,166,.62), 0 0 20px 5px rgba(255,228,147,.24);
+      animation: firefly-drift var(--duration) ease-in-out infinite alternate;
+      animation-delay: var(--delay);
+    }
 
-/* fireflies */
+    @keyframes firefly-drift {
+      from { transform: translate3d(0,0,0); opacity: .25; }
+      to { transform: translate3d(var(--dx),var(--dy),0); opacity: 1; }
+    }
 
-.firefly{
-position:absolute;
-width:3px;
-height:3px;
-background:#ffffaa;
-border-radius:50%;
-box-shadow:0 0 6px #ffffaa;
-animation:fly 8s linear infinite;
-}
+    .fog {
+      position: absolute;
+      z-index: 6;
+      width: 240px;
+      height: 90px;
+      border-radius: 50%;
+      background: rgba(216,237,223,.12);
+      filter: blur(23px);
+      animation: fog-drift 45s linear infinite;
+      animation-delay: var(--delay);
+    }
 
-@keyframes fly{
-0%{transform:translate(0,0);}
-50%{transform:translate(30px,-40px);}
-100%{transform:translate(-20px,30px);}
-}
+    @keyframes fog-drift {
+      from { transform: translateX(-30vw); }
+      to { transform: translateX(130vw); }
+    }
 
-/* fog */
+    #ghost {
+      position: absolute;
+      z-index: 12;
+      width: 56px;
+      height: 66px;
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+      filter: drop-shadow(0 0 14px rgba(221,247,255,.62));
+      transition: left .32s cubic-bezier(.2,.75,.25,1), top .32s cubic-bezier(.2,.75,.25,1);
+      animation: ghost-float 4s ease-in-out infinite;
+    }
 
-.fog{
-position:absolute;
-width:120px;
-height:60px;
-background:rgba(255,255,255,0.05);
-border-radius:50%;
-filter:blur(6px);
-animation:drift 25s linear infinite;
-}
+    .ghost-body {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 52% 48% 46% 46%;
+      background: radial-gradient(ellipse at 36% 23%, #fff 0 9%, #f1f4ee 40%, #bde1df 100%);
+      box-shadow: inset -7px -5px 12px rgba(96,155,160,.16), inset 5px 3px 12px rgba(255,255,255,.9);
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 86% 91%, 70% 100%, 52% 91%, 34% 100%, 16% 91%, 0 100%);
+    }
 
-@keyframes drift{
-0%{transform:translateX(-200px);}
-100%{transform:translateX(120vw);}
-}
+    .eye {
+      position: absolute;
+      top: 34%;
+      width: 5px;
+      height: 8px;
+      border-radius: 50%;
+      background: #344a5a;
+      box-shadow: 0 0 3px rgba(52,74,90,.2);
+    }
 
-</style>
+    .eye.left { left: 34%; }
+    .eye.right { right: 34%; }
+
+    .cheek {
+      position: absolute;
+      top: 49%;
+      width: 8px;
+      height: 4px;
+      border-radius: 50%;
+      background: rgba(232,143,151,.58);
+      filter: blur(1px);
+    }
+
+    .cheek.left { left: 21%; }
+    .cheek.right { right: 21%; }
+
+    @keyframes ghost-float {
+      0%, 100% { margin-top: 0; }
+      50% { margin-top: -8px; }
+    }
+
+    @keyframes ghost-wiggle {
+      0%, 100% { rotate: 0deg; }
+      25% { rotate: -10deg; }
+      75% { rotate: 10deg; }
+    }
+
+    .wiggle { animation: ghost-wiggle .6s ease !important; }
+
+    .brand {
+      position: absolute;
+      z-index: 20;
+      top: clamp(22px, 5vh, 48px);
+      left: clamp(22px, 5vw, 58px);
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      color: rgba(255,243,217,.88);
+      font-family: Manrope, sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      text-shadow: 0 2px 12px rgba(12,25,38,.24);
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      place-items: center;
+      border: 1px solid rgba(255,243,217,.32);
+      border-radius: 50%;
+      color: #ffdfbd;
+      font-size: 16px;
+    }
+
+    #story {
+      position: absolute;
+      z-index: 20;
+      right: 20px;
+      bottom: clamp(108px, 16vh, 145px);
+      left: 20px;
+      margin: 0;
+      text-align: center;
+      color: #fff2dc;
+      font-family: Manrope, sans-serif;
+      font-size: clamp(15px, 2.1vw, 19px);
+      font-weight: 500;
+      letter-spacing: .02em;
+      text-shadow: 0 2px 18px rgba(12,28,38,.72);
+      pointer-events: none;
+    }
+
+    #controls {
+      position: absolute;
+      z-index: 20;
+      right: clamp(18px, 4vw, 42px);
+      bottom: clamp(22px, 5vh, 42px);
+      display: grid;
+      grid-template-columns: repeat(3, 48px);
+      grid-template-rows: repeat(2, 48px);
+      gap: 7px;
+    }
+
+    #controls button {
+      display: grid;
+      width: 48px;
+      height: 48px;
+      place-items: center;
+      border: 1px solid rgba(255,244,224,.2);
+      border-radius: 16px;
+      background: rgba(19,43,54,.34);
+      color: rgba(255,244,224,.9);
+      font-size: 16px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 5px 20px rgba(9,25,35,.12);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background .2s, transform .2s, border-color .2s;
+    }
+
+    #controls button:hover, #controls button:focus-visible {
+      background: rgba(255,239,213,.19);
+      border-color: rgba(255,244,224,.5);
+    }
+
+    #controls button:active { transform: scale(.93); }
+
+    #controls button:focus-visible, #ghost:focus-visible {
+      outline: 2px solid #ffe8bb;
+      outline-offset: 3px;
+    }
+
+    #controls button[data-direction="up"] { grid-column: 2; grid-row: 1; }
+    #controls button[data-direction="left"] { grid-column: 1; grid-row: 2; }
+    #controls button[data-direction="down"] { grid-column: 2; grid-row: 2; }
+    #controls button[data-direction="right"] { grid-column: 3; grid-row: 2; }
+
+    @media (max-width: 600px) {
+      .moon { top: 13%; width: 68px; left: calc(50% - 34px); }
+      .trunk.mid-left { left: 10%; }
+      .trunk.mid-right { right: 10%; }
+      #story { bottom: 130px; max-width: 300px; margin: auto; right: 0; left: 0; }
+      #controls {
+        right: 18px;
+        bottom: 20px;
+        grid-template-columns: repeat(3, 43px);
+        grid-template-rows: repeat(2, 43px);
+        gap: 5px;
+      }
+      #controls button { width: 43px; height: 43px; border-radius: 14px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+      }
+      #ghost { transition: none; }
+    }
+  </style>
 </head>
-
 <body>
+  <main id="scene" aria-label="A quiet walk through a moonlit mushroom forest">
+    <div class="moon" aria-hidden="true"></div>
+    <div class="distant-hill" aria-hidden="true"></div>
+    <div class="path" aria-hidden="true"></div>
+    <div class="trunk left" aria-hidden="true"></div>
+    <div class="trunk right" aria-hidden="true"></div>
+    <div class="trunk mid-left" aria-hidden="true"></div>
+    <div class="trunk mid-right" aria-hidden="true"></div>
+    <div class="canopy" aria-hidden="true"></div>
+    <div id="flora" aria-hidden="true"></div>
+    <div id="atmosphere" aria-hidden="true"></div>
 
-<div id="scene">
+    <div class="brand" aria-hidden="true">
+      <span class="brand-mark">✦</span> Moonmoss forest
+    </div>
 
-<div id="ghost" onclick="pokeGhost()">
-<div class="ghost-body">
-<div class="eye left"></div>
-<div class="eye right"></div>
-</div>
-</div>
+    <div id="ghost" role="button" tabindex="0" aria-label="Say hello to your ghost">
+      <div class="ghost-body" aria-hidden="true">
+        <span class="eye left"></span>
+        <span class="eye right"></span>
+        <span class="cheek left"></span>
+        <span class="cheek right"></span>
+      </div>
+    </div>
 
-<div id="story">Tiny spores glow around you...</div>
+    <p id="story" aria-live="polite">The forest is quiet tonight. Take your time.</p>
 
-<div id="controls">
-<button onclick="move('left')">◀</button>
-<button onclick="move('up')">▲</button>
-<button onclick="move('down')">▼</button>
-<button onclick="move('right')">▶</button>
-</div>
+    <nav id="controls" aria-label="Move through the forest">
+      <button type="button" data-direction="left" aria-label="Move left">←</button>
+      <button type="button" data-direction="up" aria-label="Move up">↑</button>
+      <button type="button" data-direction="down" aria-label="Move down">↓</button>
+      <button type="button" data-direction="right" aria-label="Move right">→</button>
+    </nav>
+  </main>
 
-</div>
+  <script>
+    (() => {
+      const scene = document.getElementById('scene');
+      const ghost = document.getElementById('ghost');
+      const story = document.getElementById('story');
+      const flora = document.getElementById('flora');
+      const atmosphere = document.getElementById('atmosphere');
+      const ghostName = (window.prompt('What shall we call your little forest spirit?') || '').trim() || 'Mochi';
+      let x = window.innerWidth / 2;
+      let y = window.innerHeight * .56;
 
-<script>
+      ghost.setAttribute('aria-label', `Say hello to ${ghostName}`);
+      ghost.style.left = `${x}px`;
+      ghost.style.top = `${y}px`;
 
-let ghostName = prompt("Name your tiny ghost 👻")
+      function move(direction) {
+        const step = 32;
+        const bounds = scene.getBoundingClientRect();
 
-if(!ghostName || ghostName.trim()===""){
-ghostName="Mochi"
-}
+        if (direction === 'left') x -= step;
+        if (direction === 'right') x += step;
+        if (direction === 'up') y -= step;
+        if (direction === 'down') y += step;
 
-document.getElementById("story").innerText =
-"You meet a tiny ghost named " + ghostName + "..."
+        x = Math.max(32, Math.min(bounds.width - 32, x));
+        y = Math.max(52, Math.min(bounds.height - 40, y));
+        ghost.style.left = `${x}px`;
+        ghost.style.top = `${y}px`;
+      }
 
-let ghost=document.getElementById("ghost")
+      function greet() {
+        ghost.classList.remove('wiggle');
+        void ghost.offsetWidth;
+        ghost.classList.add('wiggle');
+        story.textContent = `${ghostName} gives you a little wave.`;
+      }
 
-let x=window.innerWidth/2
-let y=window.innerHeight/2
+      document.querySelectorAll('#controls button').forEach(button =>
+        button.addEventListener('click', () => move(button.dataset.direction))
+      );
 
-function move(direction){
+      ghost.addEventListener('click', greet);
+      ghost.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          greet();
+        }
+      });
 
-let step=20
+      window.addEventListener('keydown', event => {
+        const keys = {
+          ArrowLeft: 'left',
+          ArrowRight: 'right',
+          ArrowUp: 'up',
+          ArrowDown: 'down'
+        };
 
-if(direction==="left") x-=step
-if(direction==="right") x+=step
-if(direction==="up") y-=step
-if(direction==="down") y+=step
+        if (keys[event.key] && !event.repeat) {
+          event.preventDefault();
+          move(keys[event.key]);
+        }
+      });
 
-ghost.style.left=x+"px"
-ghost.style.top=y+"px"
+      window.addEventListener('resize', () => {
+        const bounds = scene.getBoundingClientRect();
+        x = Math.max(32, Math.min(bounds.width - 32, x));
+        y = Math.max(52, Math.min(bounds.height - 40, y));
+        ghost.style.left = `${x}px`;
+        ghost.style.top = `${y}px`;
+      });
 
-}
+      function add(className, parent, count, setup) {
+        for (let i = 0; i < count; i++) {
+          const element = document.createElement('div');
+          element.className = className;
+          element.setAttribute('aria-hidden', 'true');
+          setup(element, i);
+          parent.appendChild(element);
+        }
+      }
 
-/* ghost wiggle */
+      add('tree', flora, 17, element => {
+        const xPos = 4 + Math.random() * 92;
+        const scale = .48 + Math.random() * .95;
 
-function pokeGhost(){
+        element.style.left = `${xPos}%`;
+        element.style.top = `${45 + Math.random() * 47}%`;
+        element.style.setProperty('--scale', scale.toFixed(2));
+        element.style.setProperty('--opacity', (.52 + Math.random() * .44).toFixed(2));
 
-ghost.classList.add("wiggle")
+        if (xPos > 37 && xPos < 63 && scale > .85) {
+          element.style.opacity = '.38';
+        }
+      });
 
-setTimeout(()=>{
-ghost.classList.remove("wiggle")
-},600)
+      add('mushroom', flora, 43, (element, i) => {
+        const size = 20 + Math.random() * 40;
 
-document.getElementById("story").innerText =
-ghostName + " wiggles happily 👻"
+        element.style.left = `${3 + Math.random() * 94}%`;
+        element.style.top = `${59 + Math.random() * 39}%`;
+        element.style.setProperty('--size', `${size}px`);
+        element.style.setProperty('--delay', `${-Math.random() * 5}s`);
 
-}
+        if (i % 5 === 0) element.classList.add('blue');
+        else if (i % 7 === 0) element.classList.add('gold');
 
-/* random generator */
+        if (i % 4 === 0) element.classList.add('glow');
 
-function randomItem(className,count){
+        element.innerHTML = '<span class="stem"></span><span class="cap"></span>';
+      });
 
-for(let i=0;i<count;i++){
+      add('grass', flora, 100, element => {
+        element.style.left = `${Math.random() * 100}%`;
+        element.style.top = `${70 + Math.random() * 33}%`;
+        element.style.setProperty('--scale', (.45 + Math.random() * 1.15).toFixed(2));
+        element.style.setProperty('--delay', `${-Math.random() * 5}s`);
+      });
 
-let el=document.createElement("div")
-el.className=className
+      add('flower', flora, 32, element => {
+        element.style.left = `${Math.random() * 100}%`;
+        element.style.top = `${75 + Math.random() * 22}%`;
+      });
 
-el.style.left=Math.random()*100+"vw"
-el.style.top=Math.random()*100+"vh"
+      add('firefly', atmosphere, 36, element => {
+        element.style.left = `${Math.random() * 100}%`;
+        element.style.top = `${18 + Math.random() * 70}%`;
+        element.style.setProperty('--dx', `${Math.round(Math.random() * 55 - 28)}px`);
+        element.style.setProperty('--dy', `${Math.round(Math.random() * 60 - 30)}px`);
+        element.style.setProperty('--duration', `${5 + Math.random() * 8}s`);
+        element.style.setProperty('--delay', `${-Math.random() * 10}s`);
+      });
 
-document.getElementById("scene").appendChild(el)
-
-}
-
-}
-
-/* dense forest */
-
-randomItem("tree",60)
-randomItem("mushroom",80)
-randomItem("grass",120)
-randomItem("flower",60)
-randomItem("firefly",40)
-randomItem("fog",10)
-
-</script>
-
+      add('fog', atmosphere, 5, element => {
+        element.style.left = `${Math.random() * 100}%`;
+        element.style.top = `${54 + Math.random() * 38}%`;
+        element.style.setProperty('--delay', `${-Math.random() * 45}s`);
+      });
+    })();
+  </script>
 </body>
 </html>
