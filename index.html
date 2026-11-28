@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -16,7 +15,7 @@
     .brand { display: flex; align-items: center; gap: 10px; font: 600 11px/1.2 Georgia,serif; letter-spacing: .2em; text-transform: uppercase; color: rgba(255,244,222,.9); text-shadow: 0 2px 14px #111c28; }
     .brand-mark { display: grid; width: 32px; height: 32px; place-items: center; border: 1px solid rgba(255,242,217,.45); border-radius: 50%; color: #ffe5b2; font-size: 16px; }
     #chapter { padding: 8px 12px; border: 1px solid rgba(255,244,225,.14); border-radius: 999px; background: rgba(14,27,39,.42); color: rgba(255,244,225,.84); font: 11px/1.2 Arial,sans-serif; letter-spacing: .14em; text-transform: uppercase; backdrop-filter: blur(10px); }
-    #story { position: absolute; z-index: 5; top: 72px; left: 50%; width: min(480px, calc(100vw - 32px)); min-height: 48px; padding: 12px 18px; transform: translateX(-50%); border: 1px solid rgba(255,244,225,.14); border-radius: 16px; background: var(--glass); box-shadow: 0 8px 28px rgba(0,0,0,.18); color: #fff2dd; text-align: center; font-size: 15px; line-height: 1.5; text-shadow: 0 1px 8px rgba(10,18,24,.4); backdrop-filter: blur(10px); pointer-events: none; transition: opacity .25s; }
+    #story { position: absolute; z-index: 5; top: 72px; left: 50%; width: min(480px, calc(100vw - 32px)); min-height: 48px; padding: 12px 18px; transform: translateX(-50%); border: 1px solid rgba(255,244,225,.14); border-radius: 16px; background: var(--glass); box-shadow: 0 8px 28px rgba(0,0,0,.18); color: #fff2dd; text-align: center; font-size: 15px; line-height: 1.5; text-shadow: 0 1px 8px rgba(10,18,24,.4); backdrop-filter: blur(10px); pointer-events: none; }
     #objective { position: absolute; z-index: 5; top: 134px; left: 50%; transform: translateX(-50%); color: rgba(255,245,222,.74); font: 11px/1.4 Arial,sans-serif; letter-spacing: .1em; text-transform: uppercase; text-shadow: 0 2px 8px #14202b; text-align: center; pointer-events: none; }
     #hint { position: absolute; z-index: 5; left: 50%; bottom: 24px; transform: translateX(-50%); color: rgba(255,245,222,.74); font: 11px/1.4 Arial,sans-serif; letter-spacing: .08em; text-shadow: 0 2px 8px #14202b; white-space: nowrap; pointer-events: none; }
     #start-screen { position: absolute; z-index: 10; inset: 0; display: grid; place-items: center; padding: 24px; background: linear-gradient(180deg,rgba(8,16,24,.15),rgba(8,16,24,.54)); transition: opacity .8s, visibility .8s; }
@@ -55,7 +54,7 @@
     }
     @media(prefers-reduced-motion:reduce) {
       *,*::before,*::after { scroll-behavior:auto!important; }
-      #ghost,#start-screen,#story,#toast { transition-duration:.01ms!important; }
+      #start-screen,#story,#toast { transition-duration:.01ms!important; }
     }
   </style>
 </head>
@@ -90,44 +89,33 @@
     (() => {
       const canvas = document.getElementById('screen');
       const ctx = canvas.getContext('2d');
-      const chapterEl = document.getElementById('chapter');
       const storyEl = document.getElementById('story');
       const objectiveEl = document.getElementById('objective');
+      const chapterEl = document.getElementById('chapter');
       const startScreen = document.getElementById('start-screen');
       const interactButton = document.getElementById('interact');
       const toast = document.getElementById('toast');
-      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const keys = new Set();
+
       let W = 0, H = 0, dpr = 1, last = 0, elapsed = 0, toastTimer = 0;
-      let sceneName = 'ruins', started = false, portalAwake = false, portalTimer = 0, fallTimer = 0, moving = false;
+      let sceneName = 'ruins', started = false, portalAwake = false;
+      let portalTimer = 0, fallTimer = 0, moving = false;
       let worldW = 2100, worldH = 1320, cameraX = 0, cameraY = 0;
-      const player = { x: 270, y: 835, face: 1, step: 0, walk: 0, mood: 'lonely', memories: 0, rootBlessings: 0 };
+      const player = { x: 270, y: 835, face: 1, walk: 0, mood: 'lonely', memories: 0, rootBlessings: 0 };
       const portal = { x: 1610, y: 670, r: 78 };
       let forest = null;
       const held = { up:false, down:false, left:false, right:false };
+
       const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
       const rand = (a,b) => a + Math.random() * (b-a);
       const distance = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
-
       function say(text) { storyEl.textContent = text; }
       function objective(text) { objectiveEl.textContent = text; }
       function chapter(text) { chapterEl.textContent = text; }
-
       function showToast(text) {
         toast.textContent = text;
         toast.classList.add('show');
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
-      }
-
-      function resize() {
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-        W = canvas.clientWidth;
-        H = canvas.clientHeight;
-        canvas.width = Math.round(W*dpr);
-        canvas.height = Math.round(H*dpr);
-        ctx.setTransform(dpr,0,0,dpr,0,0);
-        draw();
       }
 
       function ellipse(c,x,y,rx,ry,color) {
@@ -159,23 +147,23 @@
         g.addColorStop(1,'#202f2c');
         c.fillStyle = g;
         c.fillRect(0,0,worldW,worldH);
-
         c.fillStyle = '#111e28';
         c.fillRect(0,0,worldW,480);
+
         for(let i=0;i<7;i++) {
-          const x = 70+i*325, top = 70+(i%2)*28;
-          c.fillStyle = '#26363a';
+          const x=70+i*325, top=70+(i%2)*28;
+          c.fillStyle='#26363a';
           c.fillRect(x,top,214,500);
-          c.strokeStyle = '#59645a';
-          c.lineWidth = 20;
+          c.strokeStyle='#59645a';
+          c.lineWidth=20;
           c.beginPath();
           c.moveTo(x,500);
           c.lineTo(x,top+115);
           c.quadraticCurveTo(x+107,top-70,x+214,top+115);
           c.lineTo(x+214,500);
           c.stroke();
-          c.strokeStyle = 'rgba(174,205,187,.16)';
-          c.lineWidth = 4;
+          c.strokeStyle='rgba(174,205,187,.16)';
+          c.lineWidth=4;
           c.beginPath();
           c.moveTo(x+105,top+35);
           c.lineTo(x+105,485);
@@ -183,20 +171,20 @@
           c.lineTo(x+198,top+220);
           c.stroke();
           if(i===1||i===5) {
-            const beam = c.createLinearGradient(x+107,top+80,x+260,1040);
+            const beam=c.createLinearGradient(x+107,top+80,x+260,1040);
             beam.addColorStop(0,'rgba(178,208,188,.18)');
             beam.addColorStop(1,'rgba(178,208,188,0)');
             polygon(c,[[x+55,top+85],[x+155,top+85],[x+510,1040],[x-250,1040]],beam);
           }
         }
 
-        const floor = c.createLinearGradient(0,520,0,worldH);
+        const floor=c.createLinearGradient(0,520,0,worldH);
         floor.addColorStop(0,'#596052');
         floor.addColorStop(.45,'#424b40');
         floor.addColorStop(1,'#283630');
         polygon(c,[[0,490],[worldW,490],[worldW,worldH],[0,worldH]],floor);
-        c.strokeStyle = 'rgba(203,188,147,.14)';
-        c.lineWidth = 3;
+        c.strokeStyle='rgba(203,188,147,.14)';
+        c.lineWidth=3;
         for(let i=0;i<12;i++) {
           const y=520+i*i*6;
           c.beginPath(); c.moveTo(0,y); c.lineTo(worldW,y); c.stroke();
@@ -239,7 +227,7 @@
           c.stroke();
         }
         for(let i=0;i<75;i++) {
-          const x=rand(30,worldW-30),y=rand(500,worldH);
+          const x=rand(30,worldW-30), y=rand(500,worldH);
           ellipse(c,x,y,rand(4,16),rand(3,7),`rgba(179,177,143,${rand(.08,.3)})`);
         }
         return bg;
@@ -273,13 +261,14 @@
         c.moveTo(8,-40);
         c.bezierCurveTo(2,-180,13,-260,4,-407);
         c.stroke();
+
         if(t.canopy) {
           for(let i=0;i<7;i++) {
             const a=i*1.4;
             ellipse(c,Math.cos(a)*76,-409+Math.sin(a)*34,58+(i%3)*15,38+(i%4)*8,['#203b36','#294b3e','#355641','#426548'][i%4]);
           }
           for(let i=0;i<20;i++) {
-            const lx=Math.sin(i*12.91)*126,ly=-410+Math.cos(i*7.37)*54;
+            const lx=Math.sin(i*12.91)*126, ly=-410+Math.cos(i*7.37)*54;
             ellipse(c,lx,ly,14+(i%4)*4,8+(i%3)*3,['#54754f','#668154','#345942','#779061'][i%4]);
           }
         }
@@ -302,7 +291,7 @@
         c.fillStyle=sky;
         c.fillRect(0,0,worldW,worldH);
 
-        const moonX=worldW*.54,moonY=worldH*.18;
+        const moonX=worldW*.54, moonY=worldH*.18;
         const halo=c.createRadialGradient(moonX,moonY,20,moonX,moonY,620);
         halo.addColorStop(0,'rgba(255,233,188,.65)');
         halo.addColorStop(.18,'rgba(255,230,188,.24)');
@@ -366,13 +355,13 @@
         for(let i=0;i<220;i++) props.push({type:'mushroom',x:rand(40,worldW-40),y:rand(worldH*.62,worldH-30),s:rand(.45,1.55),kind:i%7===0?'blue':i%9===0?'gold':'rose',glow:i%3===0});
         for(let i=0;i<180;i++) props.push({type:'fern',x:rand(20,worldW-20),y:rand(worldH*.72,worldH-10),s:rand(.45,1.7),kind:i%4});
         for(let i=0;i<100;i++) props.push({type:'flower',x:rand(20,worldW-20),y:rand(worldH*.69,worldH-25),s:rand(.55,1.25),kind:i%3});
-        for(let i=0;i<92;i++) props.push({type:'fairy',x:rand(80,worldW-80),y:rand(worldH*.28,worldH*.83),homeX:0,homeY:0,phase:rand(0,8),s:rand(.7,1.35),kind:i%4});
-        for(let i=0;i<30;i++) props.push({type:'creature',x:rand(100,worldW-100),y:rand(worldH*.55,worldH-60),homeX:0,homeY:0,phase:rand(0,8),s:rand(.75,1.25),kind:i%3,awake:false});
+        for(let i=0;i<92;i++) props.push({type:'fairy',x:rand(80,worldW-80),y:rand(worldH*.28,worldH*.83),phase:rand(0,8),s:rand(.7,1.35),kind:i%4});
+        for(let i=0;i<30;i++) props.push({type:'creature',x:rand(100,worldW-100),y:rand(worldH*.55,worldH-60),phase:rand(0,8),s:rand(.75,1.25),kind:i%3,awake:false});
         for(const p of props) { p.homeX=p.x; p.homeY=p.y; }
         return {bg,props};
       }
 
-      function drawMushroom(c,p,time) {
+      function drawMushroom(c,p) {
         const s=p.s,x=p.x,y=p.y;
         const colors=p.kind==='blue'?['#c6bbef','#8589bc']:p.kind==='gold'?['#f3d28d','#b17d53']:['#db907f','#9c5960'];
         c.save();
@@ -681,7 +670,8 @@
       function drawRuins(time) {
         ctx.drawImage(ruinsBg,0,0);
         for(let i=0;i<55;i++) {
-          const x=(i*173+Math.sin(time*.25+i)*25)%worldW,y=(i*97+time*9)%worldH;
+          const x=(i*173+Math.sin(time*.25+i)*25)%worldW;
+          const y=(i*97+time*9)%worldH;
           ellipse(ctx,x,y,1.4,1.4,'rgba(218,220,187,.32)');
         }
         if(portalAwake||elapsed>7) drawPortal(ctx,portal.x,portal.y,time);
@@ -712,7 +702,7 @@
       }
 
       const ruinsBg=makeRuins();
-      const forest=makeForest();
+      forest=makeForest();
       worldW=2100;
       worldH=1320;
 
@@ -747,6 +737,7 @@
           } else say('Only dust answers. The tiny ghost gives a polite little wave anyway.');
           return;
         }
+
         if(sceneName==='forest') {
           const friend=nearestFriend();
           if(friend) {
@@ -828,6 +819,7 @@
       function update(dt) {
         elapsed+=dt;
         moving=false;
+
         if(started&&sceneName==='ruins') {
           const speed=220;
           let vx=(held.right?1:0)-(held.left?1:0);
@@ -835,7 +827,12 @@
           if(vx&&vy) { vx*=.707; vy*=.707; }
           player.x=clamp(player.x+vx*speed*dt,80,worldW-80);
           player.y=clamp(player.y+vy*speed*dt,555,worldH-65);
-          if(vx||vy) { moving=true; player.face=vx<0?-1:1; player.walk+=dt*8; player.mood='lonely'; }
+          if(vx||vy) {
+            moving=true;
+            player.face=vx<0?-1:1;
+            player.walk+=dt*8;
+            player.mood='lonely';
+          }
           if(elapsed>5&&!portalAwake) {
             portalAwake=true;
             chapter('The forgotten place');
@@ -846,7 +843,6 @@
           if(portalAwake&&Math.hypot(dx,dy)<portal.r+82) beginPortal();
         } else if(sceneName==='suction') {
           portalTimer+=dt;
-          player.step+=dt*18;
           if(portalTimer<.72) {
             const away=Math.hypot(player.x-portal.x,player.y-portal.y)||1;
             player.x+=(player.x-portal.x)/away*105*dt;
@@ -877,7 +873,12 @@
           if(vx&&vy) { vx*=.707; vy*=.707; }
           player.x=clamp(player.x+vx*speed*dt,45,worldW-45);
           player.y=clamp(player.y+vy*speed*dt,worldH*.36,worldH-55);
-          if(vx||vy) { moving=true; player.face=vx<0?-1:1; player.walk+=dt*8; player.mood='curious'; }
+          if(vx||vy) {
+            moving=true;
+            player.face=vx<0?-1:1;
+            player.walk+=dt*8;
+            player.mood='curious';
+          }
           const friend=nearestFriend();
           interactButton.disabled=!friend;
           interactButton.textContent=friend?'Greet · E':'Interact · E';
@@ -895,6 +896,7 @@
         cameraY+=(targetY-cameraY)*.09;
         ctx.save();
         ctx.translate(-cameraX,-cameraY);
+
         if(sceneName==='ruins'||sceneName==='suction') {
           drawRuins(time);
           if(sceneName==='ruins') drawGhost(ctx,player.x,player.y,time,moving?'walk':'normal');
@@ -913,12 +915,17 @@
           }
         } else if(sceneName==='fall') {
           const g=ctx.createRadialGradient(player.x,player.y,25,player.x,player.y,Math.max(W,H)*.9);
-          g.addColorStop(0,'#efe7ff'); g.addColorStop(.22,'#aba5e0'); g.addColorStop(.52,'#4f527c'); g.addColorStop(1,'#121a2c');
+          g.addColorStop(0,'#efe7ff');
+          g.addColorStop(.22,'#aba5e0');
+          g.addColorStop(.52,'#4f527c');
+          g.addColorStop(1,'#121a2c');
           ctx.fillStyle=g;
           ctx.fillRect(cameraX,cameraY,W,H);
           for(let i=0;i<100;i++) {
-            const a=i*2.4+time*1.6,r=((i*47+time*350)%(Math.max(W,H)*.75));
-            const sx=player.x+Math.cos(a)*r,sy=player.y+Math.sin(a)*r;
+            const a=i*2.4+time*1.6;
+            const r=((i*47+time*350)%(Math.max(W,H)*.75));
+            const sx=player.x+Math.cos(a)*r;
+            const sy=player.y+Math.sin(a)*r;
             ctx.strokeStyle=`rgba(255,246,212,${.18+(i%5)*.1})`;
             ctx.lineWidth=i%9===0?3:1;
             ctx.beginPath();
@@ -949,6 +956,7 @@
             ctx.restore();
           }
         }
+
         ctx.restore();
         const vignette=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.22,W/2,H/2,Math.max(W,H)*.8);
         vignette.addColorStop(0,'rgba(5,10,16,0)');
@@ -1013,7 +1021,8 @@
       canvas.addEventListener('click',e=>{
         if(!started||sceneName!=='forest') return;
         const rect=canvas.getBoundingClientRect();
-        const wx=e.clientX-rect.left+cameraX,wy=e.clientY-rect.top+cameraY;
+        const wx=e.clientX-rect.left+cameraX;
+        const wy=e.clientY-rect.top+cameraY;
         let closest=null,best=95;
         for(const p of forest.props) {
           if(!['fairy','creature','mushroom','flower','fern','tree'].includes(p.type)) continue;
@@ -1028,11 +1037,24 @@
         } else if(Math.hypot(wx-player.x,wy-player.y)<95) interact();
       });
 
-      window.addEventListener('resize',resize);
-      resize();
+      window.addEventListener('resize',()=>{
+        dpr=Math.min(window.devicePixelRatio||1,2);
+        W=canvas.clientWidth;
+        H=canvas.clientHeight;
+        canvas.width=Math.round(W*dpr);
+        canvas.height=Math.round(H*dpr);
+        ctx.setTransform(dpr,0,0,dpr,0,0);
+        draw();
+      });
+
+      dpr=Math.min(window.devicePixelRatio||1,2);
+      W=canvas.clientWidth;
+      H=canvas.clientHeight;
+      canvas.width=Math.round(W*dpr);
+      canvas.height=Math.round(H*dpr);
+      ctx.setTransform(dpr,0,0,dpr,0,0);
       requestAnimationFrame(loop);
     })();
   </script>
 </body>
 </html>
-```
