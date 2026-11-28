@@ -1,567 +1,257 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101a27">
-  <title>Moonmoss — A little ghost, a big forest</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moonmoss — A tiny ghost's story</title>
   <style>
-    :root { color-scheme: dark; --paper: #fff4df; --glass: rgba(14, 27, 39, .72); }
-    * { box-sizing: border-box; }
-    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #111d28; color: var(--paper); font-family: Georgia, 'Times New Roman', serif; }
-    #game { position: relative; width: 100%; height: 100%; overflow: hidden; isolation: isolate; }
-    canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-    .topbar { position: absolute; z-index: 5; inset: 20px 24px auto; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; pointer-events: none; }
-    .brand { display: flex; align-items: center; gap: 10px; font: 600 11px/1.2 Georgia,serif; letter-spacing: .2em; text-transform: uppercase; color: rgba(255,244,222,.9); text-shadow: 0 2px 14px #111c28; }
-    .brand-mark { display: grid; width: 32px; height: 32px; place-items: center; border: 1px solid rgba(255,242,217,.45); border-radius: 50%; color: #ffe5b2; font-size: 16px; }
-    #chapter { padding: 8px 12px; border: 1px solid rgba(255,244,225,.14); border-radius: 999px; background: rgba(14,27,39,.42); color: rgba(255,244,225,.84); font: 11px/1.2 Arial,sans-serif; letter-spacing: .14em; text-transform: uppercase; backdrop-filter: blur(10px); }
-    #story { position: absolute; z-index: 5; top: 72px; left: 50%; width: min(480px, calc(100vw - 32px)); min-height: 48px; padding: 12px 18px; transform: translateX(-50%); border: 1px solid rgba(255,244,225,.14); border-radius: 16px; background: var(--glass); box-shadow: 0 8px 28px rgba(0,0,0,.18); color: #fff2dd; text-align: center; font-size: 15px; line-height: 1.5; text-shadow: 0 1px 8px rgba(10,18,24,.4); backdrop-filter: blur(10px); pointer-events: none; transition: opacity .25s; }
-    #objective { position: absolute; z-index: 5; top: 134px; left: 50%; transform: translateX(-50%); color: rgba(255,245,222,.74); font: 11px/1.4 Arial,sans-serif; letter-spacing: .1em; text-transform: uppercase; text-shadow: 0 2px 8px #14202b; text-align: center; pointer-events: none; }
-    #hint { position: absolute; z-index: 5; left: 50%; bottom: 24px; transform: translateX(-50%); color: rgba(255,245,222,.74); font: 11px/1.4 Arial,sans-serif; letter-spacing: .08em; text-shadow: 0 2px 8px #14202b; white-space: nowrap; pointer-events: none; }
-    #start-screen { position: absolute; z-index: 10; inset: 0; display: grid; place-items: center; padding: 24px; background: linear-gradient(180deg,rgba(8,16,24,.15),rgba(8,16,24,.54)); transition: opacity .8s, visibility .8s; }
-    #start-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-    .intro-card { width: min(520px, 100%); padding: clamp(26px,5vw,50px); border: 1px solid rgba(255,242,217,.27); border-radius: 24px; background: rgba(12,23,34,.72); text-align: center; box-shadow: 0 18px 70px rgba(0,0,0,.3); backdrop-filter: blur(14px); }
-    .intro-card .eyebrow { color: #e8ce9e; font: 11px Arial,sans-serif; letter-spacing: .22em; text-transform: uppercase; }
-    h1 { margin: 14px 0 10px; font-size: clamp(34px,7vw,58px); font-weight: 400; letter-spacing: -.04em; }
-    .intro-card p { margin: 0 auto 24px; max-width: 390px; color: rgba(255,243,222,.78); font-size: 15px; line-height: 1.7; }
-    button { font: inherit; }
-    #begin { min-height: 48px; padding: 0 24px; border: 1px solid rgba(255,239,207,.48); border-radius: 999px; background: linear-gradient(135deg,#f1d7aa,#d0c4a1); color: #23313a; font: 600 13px Arial,sans-serif; letter-spacing: .06em; cursor: pointer; box-shadow: 0 6px 24px rgba(237,209,157,.18); transition: transform .2s,filter .2s; }
-    #begin:hover { transform: translateY(-2px); filter: brightness(1.08); }
-    #controls { position: absolute; z-index: 6; right: 20px; bottom: 20px; display: grid; grid-template: repeat(2,44px)/repeat(3,44px); gap: 5px; }
-    #controls button { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid rgba(255,243,220,.25); border-radius: 14px; background: rgba(13,28,39,.55); color: #fff2d8; font-size: 18px; backdrop-filter: blur(10px); cursor: pointer; touch-action: none; user-select: none; }
-    #controls button:active { background: rgba(255,239,207,.28); transform: scale(.94); }
-    [data-dir="up"] { grid-area: 1/2; } [data-dir="left"] { grid-area: 2/1; } [data-dir="down"] { grid-area: 2/2; } [data-dir="right"] { grid-area: 2/3; }
-    #interact { position: absolute; z-index: 6; right: 186px; bottom: 29px; padding: 10px 14px; border: 1px solid rgba(255,243,220,.24); border-radius: 999px; background: rgba(13,28,39,.6); color: #fff0d4; font: 11px Arial,sans-serif; letter-spacing: .1em; text-transform: uppercase; opacity: .72; cursor: pointer; }
-    #interact:disabled { opacity: .32; cursor: default; }
-    #interact:not(:disabled):hover { opacity: 1; background: rgba(28,54,64,.82); }
-    #toast { position: absolute; z-index: 7; left: 50%; bottom: 95px; transform: translate(-50%,10px); max-width: min(360px,calc(100vw - 32px)); padding: 9px 14px; border: 1px solid rgba(255,244,223,.16); border-radius: 999px; background: rgba(12,24,34,.68); color: #fff1d4; font: 12px/1.35 Arial,sans-serif; text-align: center; opacity: 0; transition: opacity .25s,transform .25s; pointer-events: none; }
-    #toast.show { opacity: 1; transform: translate(-50%,0); }
-    @media(max-width:600px) { .topbar{inset:14px 14px auto}.brand{font-size:9px;letter-spacing:.15em}.brand-mark{width:28px;height:28px}#chapter{font-size:9px;padding:7px 9px}#story{top:58px;font-size:13px;padding:10px 12px}#objective{top:120px;font-size:9px}#hint{left:14px;bottom:20px;transform:none;max-width:calc(100vw - 176px);white-space:normal;font-size:9px}#controls{right:12px;bottom:12px;grid-template:repeat(2,40px)/repeat(3,40px)}#controls button{width:40px;height:40px;border-radius:12px}#interact{right:148px;bottom:22px;padding:8px 10px;font-size:9px}#toast{bottom:106px;font-size:11px} }
-    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; } #ghost,#start-screen,#story,#toast { transition-duration:.01ms!important; } }
+    *{box-sizing:border-box}
+    html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#101c25;color:#fff0d8;font-family:Georgia,serif}
+    #game{position:relative;width:100%;height:100%;overflow:hidden}
+    canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+    #top{position:absolute;z-index:2;top:16px;left:20px;right:20px;display:flex;justify-content:space-between;font:11px Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;text-shadow:0 2px 8px #000}
+    #story{position:absolute;z-index:2;top:56px;left:50%;width:min(520px,calc(100% - 28px));padding:12px 16px;transform:translateX(-50%);border:1px solid #fff3;border-radius:14px;background:#10202dcc;text-align:center;font-size:14px;line-height:1.5;backdrop-filter:blur(8px)}
+    #objective{position:absolute;z-index:2;top:126px;left:50%;transform:translateX(-50%);font:10px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;text-align:center;text-shadow:0 2px 6px #000}
+    #hint{position:absolute;z-index:2;left:16px;bottom:18px;font:10px Arial,sans-serif;text-shadow:0 2px 6px #000}
+    #start{position:absolute;z-index:5;inset:0;display:grid;place-items:center;padding:20px;background:#07121b88}
+    #start.hidden{display:none}
+    .card{width:min(480px,100%);padding:34px;border:1px solid #fff4;border-radius:22px;background:#111e2be8;text-align:center;box-shadow:0 18px 70px #0008}
+    .card small{font:10px Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#f4dcae}
+    h1{margin:12px 0;font-size:clamp(40px,8vw,64px);font-weight:400}
+    .card p{font-size:14px;line-height:1.7;color:#fff2d8d9}
+    button{border:1px solid #fff5;border-radius:99px;padding:12px 18px;background:#e8d4ad;color:#25313a;font-weight:bold;cursor:pointer}
+    #controls{position:absolute;z-index:3;right:14px;bottom:14px;display:grid;grid-template:repeat(2,42px)/repeat(3,42px);gap:4px}
+    #controls button{width:42px;height:42px;padding:0;background:#10202dbb;color:#fff0d8;border-radius:12px;touch-action:none}
+    [data-dir="up"]{grid-area:1/2}[data-dir="left"]{grid-area:2/1}[data-dir="down"]{grid-area:2/2}[data-dir="right"]{grid-area:2/3}
+    #act{position:absolute;z-index:3;right:164px;bottom:23px;padding:10px 14px;background:#10202dcc;color:#fff0d8;font:10px Arial,sans-serif;text-transform:uppercase}
+    #act:disabled{opacity:.45}
+    @media(max-width:600px){#top{top:12px;left:12px;right:12px;font-size:9px}#story{top:48px;font-size:12px}#objective{top:112px;font-size:9px}#hint{left:12px;bottom:12px;max-width:calc(100% - 168px);line-height:1.4}#controls{right:10px;bottom:10px;grid-template:repeat(2,38px)/repeat(3,38px)}#controls button{width:38px;height:38px}#act{right:145px;bottom:18px;padding:9px;font-size:9px}}
   </style>
 </head>
 <body>
-  <main id="game" aria-label="Moonmoss story game">
-    <canvas id="screen" aria-label="An animated story about a tiny ghost exploring a moonlit forest"></canvas>
-    <header class="topbar"><div class="brand"><span class="brand-mark">✦</span> Moonmoss</div><div id="chapter">The forgotten place</div></header>
-    <div id="story" aria-live="polite">Somewhere, a little ghost is waiting to be remembered.</div>
-    <div id="objective">Wander through the quiet ruins</div>
-    <div id="hint">Move with WASD or the arrow keys · Explore and meet the forest spirits</div>
-    <div id="toast" role="status"></div>
-    <button id="interact" type="button" disabled>Interact · E</button>
-    <nav id="controls" aria-label="Movement controls">
-      <button type="button" data-dir="left" aria-label="Move left">←</button><button type="button" data-dir="up" aria-label="Move up">↑</button><button type="button" data-dir="down" aria-label="Move down">↓</button><button type="button" data-dir="right" aria-label="Move right">→</button>
-    </nav>
-    <section id="start-screen" aria-label="Start the story">
-      <div class="intro-card"><div class="eyebrow">A quiet little story</div><h1>Moonmoss</h1><p>A tiny ghost wanders through a place everyone forgot. One strange light is about to change its night.</p><button id="begin" type="button">Begin wandering</button></div>
-    </section>
-  </main>
-  <script>
-    (() => {
-      const canvas = document.getElementById('screen');
-      const ctx = canvas.getContext('2d');
-      const chapterEl = document.getElementById('chapter');
-      const storyEl = document.getElementById('story');
-      const objectiveEl = document.getElementById('objective');
-      const startScreen = document.getElementById('start-screen');
-      const interactButton = document.getElementById('interact');
-      const toast = document.getElementById('toast');
-      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const keys = new Set();
-      let W = 0, H = 0, dpr = 1, last = 0, elapsed = 0, toastTimer = 0;
-      let sceneName = 'ruins', started = false, portalAwake = false, portalTimer = 0, fallTimer = 0, moving = false;
-      let forestChapter = 'listen', action = '', actionTime = 0, mossTripped = false, moonDust = false, returnedHome = false;
-      let petals = [], sparkles = [], lastFrameTime = 0;
-      const forestPortal = { x: 3300, y: 1400, r: 86 };
-      let worldW = 2100, worldH = 1320, cameraX = 0, cameraY = 0;
-      const player = { x: 270, y: 835, face: 1, step: 0, walk: 0, mood: 'lonely', memories: 0, rootBlessings: 0 };
-      const portal = { x: 1610, y: 670, r: 78 };
-      let forest = null;
-      const held = { up:false, down:false, left:false, right:false };
-      const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
-      const rand = (a,b) => a + Math.random() * (b-a);
-      const distance = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
-      function say(text) { storyEl.textContent = text; }
-      function objective(text) { objectiveEl.textContent = text; }
-      function chapter(text) { chapterEl.textContent = text; }
-      function showToast(text) {
-        toast.textContent = text; toast.classList.add('show'); clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+<main id="game">
+  <canvas id="screen"></canvas>
+  <header id="top"><span>✦ Moonmoss</span><span id="chapter">The forgotten place</span></header>
+  <div id="story">The building is quiet. The tiny ghost feels as though the whole world moved on without it.</div>
+  <div id="objective">Wander the abandoned hall</div>
+  <div id="hint">Move: WASD / arrows · Interact: E · Touch things to interact</div>
+  <button id="act" disabled>Interact · E</button>
+  <nav id="controls" aria-label="Movement">
+    <button data-dir="left" aria-label="Left">←</button><button data-dir="up" aria-label="Up">↑</button><button data-dir="down" aria-label="Down">↓</button><button data-dir="right" aria-label="Right">→</button>
+  </nav>
+  <section id="start"><div class="card"><small>A quiet little story</small><h1>Moonmoss</h1><p>A forgotten ghost wanders an abandoned hall. One curious little float sends it somewhere impossible.</p><button id="begin">Begin wandering</button></div></section>
+</main>
+<script>
+(() => {
+  "use strict";
+  const canvas=document.getElementById("screen"),ctx=canvas.getContext("2d");
+  const story=document.getElementById("story"),objective=document.getElementById("objective");
+  const chapter=document.getElementById("chapter"),act=document.getElementById("act");
+  const held={left:false,right:false,up:false,down:false};
+  const player={x:220,y:0,walk:0,face:1,blush:0};
+  const portal={x:1300,y:0},objects=[];
+  let W=0,H=0,dpr=1,last=0,elapsed=0,started=false,scene="ruins",event=null;
+  let portalOpen=false,spiritMet=false,fairiesPlayed=false,foxBlessed=false,fireflies=false,blossoms=false,mushroomPoked=false,tripped=false,snailScared=false,moonTouched=false,fallTimer=0;
+  let cameraX=0,cameraY=0,worldW=1700,worldH=1100;
+  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+  const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  const say=t=>story.textContent=t;
+  const goal=t=>objective.textContent=t;
+  const ellipse=(x,y,rx,ry,color)=>{ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill()};
+  function resize(){dpr=Math.min(devicePixelRatio||1,2);W=canvas.clientWidth;H=canvas.clientHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+  function startEvent(type,duration,text){event={type,t:0,duration};say(text)}
+  function buildForest(){
+    worldW=3000;worldH=1900;player.x=1470;player.y=1250;
+    objects.length=0;
+    const add=(type,x,y,extra={})=>objects.push({type,x,y,phase:Math.random()*6,...extra});
+    for(let i=0;i<80;i++)add("tree",Math.random()*worldW,650+Math.random()*1000,{cherry:i%12===0,scale:.55+Math.random()*.7});
+    add("spirit",1500,1150);add("fairy",1850,1050);add("fairy",1910,1100);add("fox",2200,1300);
+    add("moss",1930,1510);add("snail",2420,1510);add("moon",1500,290);add("portal",2780,320);
+    for(let i=0;i<130;i++)add("mushroom",Math.random()*worldW,1100+Math.random()*700,{scale:.4+Math.random()});
+    for(let i=0;i<90;i++)add("flower",Math.random()*worldW,1100+Math.random()*700);
+    for(let i=0;i<100;i++)add("firefly",Math.random()*worldW,600+Math.random()*900);
+  }
+  function drawTree(o,t){
+    ctx.save();ctx.translate(o.x,o.y);ctx.rotate(Math.sin(t*.7+o.phase)*.012);ctx.scale(o.scale,o.scale);
+    ctx.fillStyle="#293d34";ctx.beginPath();ctx.moveTo(-18,0);ctx.bezierCurveTo(-30,-150,-35,-330,-18,-420);ctx.quadraticCurveTo(0,-450,16,-420);ctx.bezierCurveTo(25,-250,20,-100,25,0);ctx.fill();
+    for(let i=0;i<7;i++){const a=i*1.5;ellipse(Math.cos(a)*65,-405+Math.sin(a)*25,62,42,o.cherry?["#795876","#a36d8d","#c28aa4"][i%3]:["#274536","#365c43","#52744d"][i%3])}
+    if(o.cherry)for(let i=0;i<14;i++)ellipse(Math.sin(i*9)*100,-410+Math.cos(i*5)*42,10,7,"#f5bfd4");
+    ctx.restore();
+  }
+  function drawMushroom(o,t){
+    const s=o.scale*(o.blob?1+Math.sin(t*14)*.14:1+Math.sin(t*2+o.phase)*.025);
+    ctx.save();ctx.translate(o.x,o.y);ctx.scale(s,s);ellipse(0,0,20,6,"#10221e99");
+    ctx.fillStyle="#f4e5c6";ctx.fillRect(-6,-49,12,50);
+    ctx.fillStyle=o.glow?"#ffe99e":"#c77770";ctx.beginPath();ctx.ellipse(0,-50,38,23,0,Math.PI,0);ctx.lineTo(38,-50);ctx.quadraticCurveTo(0,-34,-38,-50);ctx.fill();
+    for(let i=0;i<5;i++)ellipse(Math.sin(i*4)*25,-59,3,2,"#fff0d6");
+    if(o.glow){const g=ctx.createRadialGradient(0,-48,2,0,-48,75);g.addColorStop(0,"#ffe99166");g.addColorStop(1,"#ffe99100");ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,-48,75,0,7);ctx.fill()}
+    ctx.restore();
+  }
+  function drawGhost(x,y,t,pose="idle"){
+    ctx.save();ctx.translate(x,y+Math.sin(t*2.5)*-4);if(pose==="trip")ctx.rotate(Math.sin(t*18)*.3);if(pose==="sucked")ctx.rotate(Math.sin(t*18)*.5);
+    ellipse(0,4,24,7,"#07161388");
+    const glow=ctx.createRadialGradient(0,-32,2,0,-32,56);glow.addColorStop(0,"#e5fff777");glow.addColorStop(1,"#ace7e400");ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,-32,56,0,7);ctx.fill();
+    ctx.fillStyle="#f5f6ed";ctx.beginPath();ctx.moveTo(-22,-23);ctx.bezierCurveTo(-28,-62,-20,-80,0,-81);ctx.bezierCurveTo(22,-80,27,-56,22,-23);ctx.lineTo(21,-8);ctx.quadraticCurveTo(10,-15,5,-6);ctx.quadraticCurveTo(0,1,-7,-7);ctx.quadraticCurveTo(-15,-14,-22,-7);ctx.fill();
+    ellipse(-8,-49,2.5,pose==="sucked"?6:4,"#354751");ellipse(8,-49,2.5,pose==="sucked"?6:4,"#354751");
+    if(pose==="sucked"||pose==="trip"){ellipse(0,-29,4,6,"#46545a");ctx.strokeStyle="#f5f6ed";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-14,-33);ctx.lineTo(-36,-48);ctx.moveTo(14,-33);ctx.lineTo(35,-46);ctx.stroke()}
+    else if(pose==="happy"){ctx.strokeStyle="#596065";ctx.beginPath();ctx.arc(-8,-44,3,Math.PI,Math.PI*2);ctx.arc(8,-44,3,Math.PI,Math.PI*2);ctx.stroke()}
+    if(player.blush>0){ellipse(-15,-38,6,3,"#f092a0");ellipse(15,-38,6,3,"#f092a0")}
+    ctx.restore();
+  }
+  function drawFox(o,t){
+    ctx.save();ctx.translate(o.x,o.y+Math.sin(t*2)*3);ellipse(0,0,35,15,o.blessed?"#f4c67d":"#c8805c");
+    ctx.fillStyle=o.blessed?"#ffe2a0":"#df9366";ctx.beginPath();ctx.moveTo(15,-15);ctx.lineTo(20,-40);ctx.lineTo(35,-16);ctx.lineTo(45,-36);ctx.lineTo(48,-10);ctx.quadraticCurveTo(30,4,15,-15);ctx.fill();
+    ellipse(33,-17,3,3,"#27363a");ctx.strokeStyle="#ffd988";ctx.lineWidth=5;ctx.beginPath();ctx.arc(-30,-20,21,-1.4,1.4);ctx.stroke();
+    if(o.blessed)for(let i=0;i<7;i++){const a=t*2+i;ellipse(Math.cos(a)*46,Math.sin(a)*28-16,3,3,"#fff0ad")}
+    ctx.restore();
+  }
+  function drawSpirit(o,t){
+    ctx.save();ctx.translate(o.x,o.y+Math.sin(t*2)*4);const g=ctx.createRadialGradient(0,-20,3,0,-20,75);g.addColorStop(0,"#d9ffd899");g.addColorStop(1,"#d9ffd800");ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,-20,75,0,7);ctx.fill();
+    ellipse(0,-24,29,36,"#9fb998");ellipse(-22,-44,13,20,"#829d83");ellipse(22,-44,13,20,"#829d83");ellipse(-9,-29,3,4,"#253f40");ellipse(9,-29,3,4,"#253f40");
+    ctx.strokeStyle="#f4e5c1";ctx.beginPath();ctx.arc(0,-17,6,0,Math.PI);ctx.stroke();ctx.restore();
+  }
+  function drawFairy(o,t){
+    const x=event?.type==="play"?player.x+Math.cos(t*7+o.phase)*70:o.x+Math.sin(t+o.phase)*25;
+    const y=event?.type==="play"?player.y-35+Math.sin(t*7+o.phase)*40:o.y+Math.cos(t*1.2+o.phase)*16;
+    ctx.save();ctx.translate(x,y);const g=ctx.createRadialGradient(0,0,1,0,0,35);g.addColorStop(0,"#fff6c9cc");g.addColorStop(1,"#caffdf00");ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,35,0,7);ctx.fill();
+    ellipse(-12,-8,13,6,"#d9f6ffbb");ellipse(12,-8,13,6,"#d9f6ffbb");ellipse(0,0,6,8,"#fff1bc");ellipse(0,5,3,4,"#e9cf9d");ctx.restore();
+  }
+  function drawSnail(o){
+    ctx.save();ctx.translate(o.x,o.y);ellipse(0,0,31,9,"#9c9b75");ellipse(-6,-17,17,17,"#c6ad82");ctx.strokeStyle="#8f765d";ctx.lineWidth=3;ctx.beginPath();ctx.arc(-6,-17,9,.2,5.7);ctx.stroke();ctx.fillStyle="#303b3a";ctx.font="bold 16px Arial";ctx.fillText(o.meh?"(-_-)":"(•_•)",12,-31);ctx.restore();
+  }
+  function drawPortal(x,y,t){
+    ctx.save();ctx.translate(x,y);const g=ctx.createRadialGradient(0,0,4,0,0,150);g.addColorStop(0,"#fff7d9aa");g.addColorStop(.4,"#aaa7ff66");g.addColorStop(1,"#796bff00");ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,150,0,7);ctx.fill();
+    for(let i=0;i<4;i++){ctx.save();ctx.rotate(t*(i%2?-.4:.5)+i);ctx.beginPath();ctx.ellipse(0,0,64+i*10,93+i*10,0,0,7);ctx.strokeStyle="#e5e6ffbb";ctx.lineWidth=i?2:4;ctx.stroke();ctx.restore()}
+    const core=ctx.createRadialGradient(-15,-20,2,0,0,80);core.addColorStop(0,"#fffde9");core.addColorStop(.4,"#d6d1ff");core.addColorStop(1,"#565b91");ctx.fillStyle=core;ctx.beginPath();ctx.ellipse(0,0,47,72,0,0,7);ctx.fill();ctx.restore();
+  }
+  function getTarget(){
+    if(scene==="ruins")return portalOpen&&distance(player,portal)<170?{type:"portal",object:portal}:null;
+    let best=null,d=140;
+    for(const o of objects){if(!["spirit","fairy","fox","snail","mushroom","flower","tree","moon","portal","moss"].includes(o.type))continue;const n=distance(player,o);if(n<d){best=o;d=n}}
+    return best?{type:best.type,object:best}:null;
+  }
+  function interact(){
+    if(!started||event)return;
+    const target=getTarget();if(!target){say("Walk closer to someone or something to interact.");return}
+    const o=target.object;
+    if(scene==="ruins"){startEvent("suction",4,"The portal inhales. The ghost instantly regrets being curious.");return}
+    if(target.type==="spirit"&&!spiritMet){spiritMet=true;startEvent("listen",4,"The forest spirit listens without interrupting. The ghost finally tells someone how lonely it has been.");return}
+    if(target.type==="fairy"&&spiritMet&&!fairiesPlayed){fairiesPlayed=true;startEvent("play",4,"The fairies take the ghost's hands. Together they zoom through the moonlit air.");return}
+    if(target.type==="fox"&&fairiesPlayed&&!foxBlessed){foxBlessed=true;o.blessed=true;startEvent("blessing",4,"The fox curls its shining tail around the ghost and gives it a gentle blessing.");return}
+    if(target.type==="mushroom"){o.blob=true;o.glow=true;mushroomPoked=true;startEvent("blob",1.5,"Boing! The mushroom wobbles like jelly. The ghost looks delighted.");return}
+    if(target.type==="snail"){o.meh=true;snailScared=true;player.blush=1;startEvent("snail",3,"The ghost tries its scariest face. The snail blinks: “(-_-) Was that meant to scare me?”");return}
+    if(target.type==="moon"&&tripped&&!moonTouched){moonTouched=true;startEvent("moon",5,"The ghost floats up and carefully taps the moon. A shower of MOON DUST drifts down.");return}
+    if(target.type==="portal"&&moonTouched){startEvent("return",4,"The portal gives a cheerful wobble. The ghost has a very bad feeling about this.");return}
+    if(target.type==="moss"&&foxBlessed&&!tripped){tripped=true;startEvent("trip",4,"WHOOP! One clumsy step sends the ghost face-first into the moss. Disco time!");return}
+    if(target.type==="firefly"){fireflies=true;startEvent("fireflies",3,"Fireflies gather around the ghost like a tiny dancing constellation.");return}
+    if(target.type==="tree"&&o.cherry){blossoms=true;startEvent("blossoms",3,"The cherry tree rustles. Soft petals twirl around the ghost.");return}
+    if(target.type==="flower")say("A sleepy moth flutters out of the flower and circles the ghost.");
+  }
+  function endEvent(type){
+    event=null;
+    if(type==="suction"){scene="forest";buildForest();chapter.textContent="The Moonmoss woods";goal("Meet the forest spirit and tell it what is on your mind");say("The ghost lands in a puff of moss. Moonlight glimmers on a forest full of impossible things.");return}
+    if(type==="listen")goal("Find the fairies beneath the blossom trees");
+    if(type==="play")goal("Visit the fox spirit for a forest blessing");
+    if(type==="blessing")goal("Explore: mingle with fireflies, blossoms and mushrooms");
+    if(type==="trip"){goal("Try your best spooky face on the snail");player.blush=0}
+    if(type==="snail")goal("Float up to the moon when you are ready");
+    if(type==="moon")goal("Approach the second portal to go home");
+    if(type==="return"){scene="fall";fallTimer=0;chapter.textContent="A very short trip home";goal("Brace for landing!");say("The portal swirls. The ghost tumbles through with a very undignified whoop!")}
+    if(type==="landing"){goal("The end · Thank you for wandering with the ghost");say("The ghost rubs its sore little bottom, then giggles. The old hall feels a little less lonely now.")}
+  }
+  function updateEvent(dt){
+    if(!event)return;event.t+=dt;
+    if(event.type==="suction"){
+      if(event.t<.8){player.x-=150*dt;player.y+=Math.sin(event.t*35)*5}
+      else {player.x+=(portal.x-player.x)*Math.min(1,dt*1.5);player.y+=(portal.y-player.y)*Math.min(1,dt*1.5)}
+    }
+    if(event.type==="moon"){player.x=1500;player.y=clamp(1250-event.t/event.duration*950,250,1250)}
+    if(event.t>=event.duration)endEvent(event.type);
+  }
+  function drawForest(t){
+    const sky=ctx.createLinearGradient(0,0,0,worldH);sky.addColorStop(0,"#182a3b");sky.addColorStop(.34,"#687d78");sky.addColorStop(.65,"#315643");sky.addColorStop(1,"#122d2a");ctx.fillStyle=sky;ctx.fillRect(0,0,worldW,worldH);
+    for(let i=0;i<6;i++){ctx.fillStyle=["#293e3a","#274839","#1e3b32"][i%3];ctx.beginPath();ctx.moveTo(0,650+i*120);for(let x=0;x<=worldW;x+=150)ctx.lineTo(x,650+i*120+Math.sin(x*.004+i)*35);ctx.lineTo(worldW,worldH);ctx.lineTo(0,worldH);ctx.fill()}
+    const g=ctx.createRadialGradient(1500,290,4,1500,290,430);g.addColorStop(0,"#fff1c577");g.addColorStop(1,"#fff1c500");ctx.fillStyle=g;ctx.fillRect(1000,0,1000,800);ellipse(1500,290,78,78,"#fff0c7");
+    ctx.strokeStyle="#d5c99b44";ctx.lineWidth=185;ctx.beginPath();ctx.moveTo(1500,worldH);ctx.bezierCurveTo(1800,1500,1250,1200,1500,900);ctx.stroke();
+    for(let i=0;i<10;i++){const x=(i*330+t*(7+i%3))%(worldW+300)-150,y=870+(i%5)*150+Math.sin(t*.3+i)*22;const fog=ctx.createRadialGradient(x,y,4,x,y,180);fog.addColorStop(0,"#d9efe333");fog.addColorStop(1,"#d9efe300");ctx.fillStyle=fog;ctx.fillRect(x-180,y-50,360,100)}
+    for(const o of objects.filter(o=>o.type==="firefly")){const x=o.x+Math.sin(t+o.phase)*15,y=o.y+Math.cos(t*1.4+o.phase)*12;const glow=ctx.createRadialGradient(x,y,1,x,y,16);glow.addColorStop(0,"#fff1aacc");glow.addColorStop(1,"#fff1a900");ctx.fillStyle=glow;ctx.beginPath();ctx.arc(x,y,16,0,7);ctx.fill();ellipse(x,y,2,2,"#fff2b3")}
+    if(fireflies)for(let i=0;i<20;i++){const a=t*2+i*6.28/20;ellipse(player.x+Math.cos(a)*65,player.y-35+Math.sin(a)*42,3,3,"#fff1a9")}
+    for(const o of objects.filter(o=>o.type==="tree"&&o.y<=player.y))drawTree(o,t);
+    for(const o of objects.filter(o=>o.y<=player.y&&o.type==="mushroom"))drawMushroom(o,t);
+    for(const o of objects.filter(o=>o.y<=player.y&&o.type==="flower")){ellipse(o.x,o.y,3,3,"#f3bbd0");ellipse(o.x,o.y+5,2,5,"#78945d")}
+    for(const o of objects.filter(o=>o.y<=player.y&&o.type==="spirit"))drawSpirit(o,t);
+    for(const o of objects.filter(o=>o.type==="fairy"))drawFairy(o,t);
+    for(const o of objects.filter(o=>o.type==="fox"))drawFox(o,t);
+    for(const o of objects.filter(o=>o.type==="snail"))drawSnail(o);
+    for(const o of objects.filter(o=>o.type==="moss")){const pulse=.7+.3*Math.sin(t*4);const g=ctx.createRadialGradient(o.x,o.y,4,o.x,o.y,120);g.addColorStop(0,`rgba(130,255,140,${pulse*.6})`);g.addColorStop(1,"rgba(80,255,180,0)");ctx.fillStyle=g;ctx.beginPath();ctx.arc(o.x,o.y,120,0,7);ctx.fill();ellipse(o.x,o.y,70,20,"#68c879")}
+    for(const o of objects.filter(o=>o.type==="mushroom"&&o.y>player.y))drawMushroom(o,t);
+    for(const o of objects.filter(o=>o.type==="tree"&&o.y>player.y))drawTree(o,t);
+    if(blossoms)for(let i=0;i<20;i++){const x=player.x+Math.sin(i*7+t)*100,y=player.y-130+(i*31+t*70)%180;ctx.save();ctx.translate(x,y);ctx.rotate(t+i);ellipse(0,0,4,7,"#f5bfd4");ctx.restore()}
+    if(moonTouched)drawPortal(2780,320,t);
+  }
+  function frame(now){
+    const dt=Math.min(.04,(now-last)/1000||0);last=now;elapsed+=dt;const t=now/1000;
+    if(event)updateEvent(dt);
+    else if(started){
+      let vx=(held.right?1:0)-(held.left?1:0),vy=(held.down?1:0)-(held.up?1:0);
+      if(vx&&vy){vx*=.707;vy*=.707}
+      const speed=scene==="ruins"?210:230;
+      player.x=clamp(player.x+vx*speed*dt,40,worldW-40);player.y=clamp(player.y+vy*speed*dt,scene==="ruins"?570:230,worldH-40);
+      if(vx||vy){player.walk+=dt*9;player.face=vx<0?-1:1}
+      if(scene==="ruins"&&elapsed>5&&!portalOpen){portalOpen=true;goal("Approach the shining portal");say("A pool of impossible light opens beside the old table. Curiosity wins.")}
+      if(scene==="ruins"&&portalOpen&&distance(player,portal)<115)startEvent("suction",4,"The portal inhales. The ghost immediately regrets being curious.");
+      if(scene==="forest"&&foxBlessed&&!tripped&&distance(player,{x:1930,y:1510})<90){tripped=true;startEvent("trip",4,"WHOOP! One clumsy step sends the ghost face-first into the moss. Disco time!")}
+      if(scene==="forest"&&foxBlessed&&!fireflies&&distance(player,{x:1470,y:1300})<90){fireflies=true;startEvent("fireflies",3,"Fireflies gather around the ghost like a tiny dancing constellation.")}
+      if(scene==="forest"&&!blossoms){const tree=objects.find(o=>o.type==="tree"&&o.cherry);if(tree&&distance(player,tree)<100){blossoms=true;startEvent("blossoms",3,"The cherry tree rustles. Soft petals twirl around the ghost.")}}
+    }
+    const target=scene==="fall"?null:getTarget();act.disabled=!target;act.textContent=target?.type==="portal"?"Approach · E":"Interact · E";
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+    if(scene==="fall"){
+      fallTimer+=dt;const g=ctx.createRadialGradient(W/2,H/2,10,W/2,H/2,Math.max(W,H));g.addColorStop(0,"#fff4da");g.addColorStop(.3,"#8586b5");g.addColorStop(1,"#101927");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+      ctx.save();ctx.translate(W/2,H/2+Math.sin(t*8)*20);ctx.rotate(t*4);drawGhost(0,0,t,"sucked");ctx.restore();
+      if(fallTimer>2){scene="ruins";worldW=1700;worldH=1100;player.x=550;player.y=820;event={type:"landing",t:0,duration:3}}
+    }else{
+      const tx=clamp(player.x-W/2,0,Math.max(0,worldW-W)),ty=clamp(player.y-H*.56,0,Math.max(0,worldH-H));cameraX+=(tx-cameraX)*.12;cameraY+=(ty-cameraY)*.12;
+      ctx.save();ctx.translate(-cameraX,-cameraY);
+      if(scene==="ruins"){
+        const bg=ctx.createLinearGradient(0,0,0,worldH);bg.addColorStop(0,"#111d27");bg.addColorStop(.5,"#34403c");bg.addColorStop(1,"#272e29");ctx.fillStyle=bg;ctx.fillRect(0,0,worldW,worldH);
+        for(let i=0;i<6;i++){const x=55+i*280;ctx.strokeStyle="#596354";ctx.lineWidth=18;ctx.beginPath();ctx.moveTo(x,570);ctx.lineTo(x,180);ctx.quadraticCurveTo(x+100,30,x+200,180);ctx.lineTo(x+200,570);ctx.stroke()}
+        ctx.fillStyle="#554936";ctx.fillRect(1080,760,140,16);ctx.fillRect(1090,776,12,75);ctx.fillRect(1200,776,12,75);
+        if(portalOpen)drawPortal(portal.x,portal.y,t);
+        drawGhost(player.x,player.y,t,event?.type==="suction"?"sucked":event?.type==="landing"?"trip":"idle");
+      }else{
+        drawForest(t);
+        drawGhost(player.x,player.y,t,event?.type==="trip"?"trip":event?.type==="suction"?"sucked":event?"happy":"idle");
       }
-      function resize() {
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-        W = canvas.clientWidth; H = canvas.clientHeight;
-        canvas.width = Math.round(W*dpr); canvas.height = Math.round(H*dpr);
-      }
-      function ellipse(c,x,y,rx,ry,color) {
-        c.fillStyle = color; c.beginPath(); c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,Math.PI*2); c.fill();
-      }
-      function polygon(c,points,color) {
-        c.fillStyle=color;c.beginPath();c.moveTo(points[0][0],points[0][1]);
-        for(let i=1;i<points.length;i++)c.lineTo(points[i][0],points[i][1]);
-        c.closePath();c.fill();
-      }
-      function makeRuins() {
-        const bg = document.createElement('canvas'); bg.width=worldW; bg.height=worldH;
-        const c=bg.getContext('2d');
-        const g=c.createLinearGradient(0,0,0,worldH); g.addColorStop(0,'#1b2a33');g.addColorStop(.48,'#31413e');g.addColorStop(1,'#202f2c'); c.fillStyle=g;c.fillRect(0,0,worldW,worldH);
-        // A forgotten glasshouse hall: broken arches, window light and climbing ivy.
-        c.fillStyle='#111e28';c.fillRect(0,0,worldW,480);
-        for(let i=0;i<7;i++){
-          const x=70+i*325, top=70+(i%2)*28;
-          c.fillStyle='#26363a'; c.fillRect(x,top,214,500);
-          c.strokeStyle='#59645a';c.lineWidth=20;c.beginPath();c.moveTo(x,500);c.lineTo(x,top+115);c.quadraticCurveTo(x+107,top-70,x+214,top+115);c.lineTo(x+214,500);c.stroke();
-          c.strokeStyle='rgba(174,205,187,.16)';c.lineWidth=4;c.beginPath();c.moveTo(x+105,top+35);c.lineTo(x+105,485);c.moveTo(x+15,top+220);c.lineTo(x+198,top+220);c.stroke();
-          if(i===1||i===5){const beam=c.createLinearGradient(x+107,top+80,x+260,1040);beam.addColorStop(0,'rgba(178,208,188,.18)');beam.addColorStop(1,'rgba(178,208,188,0)');polygon(c,[[x+55,top+85],[x+155,top+85],[x+510,1040],[x-250,1040]],beam);}
-        }
-        // Perspective stone floor and a quiet central aisle.
-        polygon(c,[[0,490],[worldW,490],[worldW,worldH],[0,worldH]],'#3c443b');
-        const floor=c.createLinearGradient(0,520,0,worldH);floor.addColorStop(0,'#596052');floor.addColorStop(.45,'#424b40');floor.addColorStop(1,'#283630');polygon(c,[[0,490],[worldW,490],[worldW,worldH],[0,worldH]],floor);
-        c.strokeStyle='rgba(203,188,147,.14)';c.lineWidth=3;
-        for(let i=0;i<12;i++){const y=520+i*i*6;c.beginPath();c.moveTo(0,y);c.lineTo(worldW,y);c.stroke();}
-        for(let x=0;x<worldW;x+=180){c.beginPath();c.moveTo(worldW/2+(x-worldW/2)*.16,490);c.lineTo(x,worldH);c.stroke();}
-        // Broken benches, a dry fountain, ivy and abandoned pots.
-        c.fillStyle='#554e3d';c.fillRect(445,755,205,25);c.fillRect(470,780,18,82);c.fillRect(610,780,18,82);c.fillStyle='#71634b';c.fillRect(468,737,166,20);
-        c.fillStyle='#343c35';c.beginPath();c.ellipse(1060,670,115,48,0,0,Math.PI*2);c.fill();c.fillStyle='#687060';c.beginPath();c.ellipse(1060,652,90,35,0,0,Math.PI*2);c.fill();c.fillStyle='#353e37';c.fillRect(1015,652,90,110);
-        // A cracked stone post gives the portal scene something for the ghost to cling to.
-        c.fillStyle='#455046';c.beginPath();c.moveTo(1450,490);c.lineTo(1505,500);c.lineTo(1492,750);c.lineTo(1462,766);c.lineTo(1440,720);c.closePath();c.fill();
-        c.strokeStyle='rgba(191,194,155,.24)';c.lineWidth=4;c.beginPath();c.moveTo(1465,520);c.lineTo(1474,607);c.lineTo(1458,653);c.stroke();
-        c.fillStyle='#65533f';c.fillRect(1510,710,150,14);c.fillRect(1524,724,10,70);c.fillRect(1637,724,10,70);c.fillStyle='#8b7251';c.fillRect(1504,701,160,12);
-        for(let i=0;i<38;i++){const x=rand(20,worldW-20),y=rand(120,585);c.strokeStyle=`rgba(${50+Math.random()*30|0},${90+Math.random()*45|0},${62+Math.random()*24|0},.72)`;c.lineWidth=rand(2,5);c.beginPath();c.moveTo(x,y);c.bezierCurveTo(x+rand(-60,60),y+60,x+rand(-55,55),y+105,x+rand(-35,35),y+rand(120,240));c.stroke();}
-        for(let i=0;i<75;i++){const x=rand(30,worldW-30),y=rand(500,worldH);ellipse(c,x,y,rand(4,16),rand(3,7),`rgba(179,177,143,${rand(.08,.3)})`);}
-        return bg;
-      }
-      function drawTree(c,t,time=0) {
-        const {x,y,s}=t; c.save(); c.translate(x,y); c.rotate(Math.sin(time*.55+x*.01)*.012); c.scale(s,s);
-        // Old trunks are broad at their roots and branch into the canopy.
-        const trunk=c.createLinearGradient(-42,0,44,0);trunk.addColorStop(0,'#172b2c');trunk.addColorStop(.35,'#485344');trunk.addColorStop(.58,'#6c6349');trunk.addColorStop(1,'#203532');
-        c.fillStyle=trunk;c.beginPath();c.moveTo(-18,0);c.bezierCurveTo(-16,-130,-49,-270,-38,-425);c.quadraticCurveTo(-15,-458,5,-430);c.bezierCurveTo(2,-260,24,-120,22,0);c.quadraticCurveTo(62,-28,91,-8);c.quadraticCurveTo(47,3,20,18);c.quadraticCurveTo(-5,10,-18,0);c.fill();
-        c.strokeStyle='rgba(214,196,147,.19)';c.lineWidth=3;c.beginPath();c.moveTo(-22,-26);c.bezierCurveTo(-12,-130,-26,-250,-18,-397);c.moveTo(8,-40);c.bezierCurveTo(2,-180,13,-260,4,-407);c.stroke();
-        if(t.canopy){
-          for(let i=0;i<7;i++){const a=i*1.4;ellipse(c,Math.cos(a)*76,-409+Math.sin(a)*34,58+(i%3)*15,38+(i%4)*8,['#203b36','#294b3e','#355641','#426548'][i%4]);}
-          for(let i=0;i<20;i++){
-            const lx=Math.sin(i*12.91)*126,ly=-410+Math.cos(i*7.37)*54;ellipse(c,lx,ly,14+(i%4)*4,8+(i%3)*3,['#54754f','#668154','#345942','#779061'][i%4]);
-          }
-        }
-        c.restore();
-      }
-      function makeForest() {
-        worldW=3600;worldH=2300;
-        const bg=document.createElement('canvas');bg.width=worldW;bg.height=worldH;const c=bg.getContext('2d');
-        const sky=c.createLinearGradient(0,0,0,worldH);sky.addColorStop(0,'#172839');sky.addColorStop(.3,'#35495a');sky.addColorStop(.48,'#657c70');sky.addColorStop(.72,'#36584c');sky.addColorStop(1,'#152d2b');c.fillStyle=sky;c.fillRect(0,0,worldW,worldH);
-        // Moonlit clearing and broad, soft shafts of light.
-        const moonX=worldW*.54,moonY=worldH*.18,halo=c.createRadialGradient(moonX,moonY,20,moonX,moonY,620);halo.addColorStop(0,'rgba(255,233,188,.65)');halo.addColorStop(.18,'rgba(255,230,188,.24)');halo.addColorStop(1,'rgba(255,230,188,0)');c.fillStyle=halo;c.fillRect(moonX-650,moonY-650,1300,1300);
-        const moon=c.createRadialGradient(moonX-22,moonY-25,5,moonX,moonY,135);moon.addColorStop(0,'#fff6d9');moon.addColorStop(1,'#e5cf9e');ellipse(c,moonX,moonY,132,132,moon);
-        for(let i=0;i<7;i++){c.save();c.translate(moonX+rand(-170,180),moonY+50);c.rotate(rand(-.22,.22));const beam=c.createLinearGradient(0,0,0,worldH*.75);beam.addColorStop(0,'rgba(255,239,194,.12)');beam.addColorStop(1,'rgba(255,239,194,0)');c.fillStyle=beam;polygon(c,[[-rand(20,60),0],[rand(20,60),0],[rand(160,280),worldH*.75],[-rand(140,250),worldH*.75]]);c.restore();}
-        // Distant ridges soften the far edge of the forest.
-        for(let layer=0;layer<4;layer++){c.beginPath();c.moveTo(0,worldH*(.42+layer*.055));for(let x=0;x<=worldW;x+=180)c.lineTo(x,worldH*(.4+layer*.055)+Math.sin(x*.002+layer)*65+Math.cos(x*.004)*25);c.lineTo(worldW,worldH);c.lineTo(0,worldH);c.closePath();c.fillStyle=['rgba(75,105,91,.35)','rgba(50,84,70,.54)','rgba(35,68,57,.72)','rgba(29,58,49,.82)'][layer];c.fill();}
-        // Soft winding path through the clearing.
-        c.save();c.lineCap='round';c.beginPath();c.moveTo(worldW*.48,worldH+80);c.bezierCurveTo(worldW*.68,worldH*.78,worldW*.38,worldH*.7,worldW*.55,worldH*.55);c.bezierCurveTo(worldW*.75,worldH*.38,worldW*.44,worldH*.34,worldW*.53,worldH*.2);c.strokeStyle='rgba(20,37,33,.45)';c.lineWidth=430;c.stroke();c.beginPath();c.moveTo(worldW*.48,worldH+80);c.bezierCurveTo(worldW*.68,worldH*.78,worldW*.38,worldH*.7,worldW*.55,worldH*.55);c.bezierCurveTo(worldW*.75,worldH*.38,worldW*.44,worldH*.34,worldW*.53,worldH*.2);c.strokeStyle='rgba(176,162,125,.24)';c.lineWidth=300;c.stroke();c.restore();
-        const props=[];
-        // Background trees are painted into the scenery; near trees are depth-sorted with the player.
-        for(let i=0;i<140;i++){
-          const t={x:rand(-80,worldW+80),y:rand(worldH*.39,worldH*.84),s:rand(.38,.95),canopy:Math.random()>.2};
-          if(Math.random()<.36)drawTree(c,t);
-          else props.push({type:'tree',...t});
-        }
-        // Roots, blooms, giant mushrooms and ferns carpet the forest floor.
-        for(let i=0;i<220;i++)props.push({type:'mushroom',x:rand(40,worldW-40),y:rand(worldH*.62,worldH-30),s:rand(.45,1.55),kind:i%7===0?'blue':i%9===0?'gold':'rose',glow:i%3===0});
-        for(let i=0;i<180;i++)props.push({type:'fern',x:rand(20,worldW-20),y:rand(worldH*.72,worldH-10),s:rand(.45,1.7),kind:i%4});
-        for(let i=0;i<100;i++)props.push({type:'flower',x:rand(20,worldW-20),y:rand(worldH*.69,worldH-25),s:rand(.55,1.25),kind:i%3});
-        for(let i=0;i<92;i++)props.push({type:'fairy',x:rand(80,worldW-80),y:rand(worldH*.28,worldH*.83),homeX:0,homeY:0,phase:rand(0,8),s:rand(.7,1.35),kind:i%4});
-        for(let i=0;i<30;i++)props.push({type:'creature',x:rand(100,worldW-100),y:rand(worldH*.55,worldH-60),homeX:0,homeY:0,phase:rand(0,8),s:rand(.75,1.25),kind:i%3,awake:false});
-        // Story landmarks are deliberately placed along the trail from the landing clearing.
-        props.push(
-          {type:'spirit',x:1875,y:1600,s:1,phase:0},
-          {type:'questfairy',x:2045,y:1585,s:1.2,phase:1},
-          {type:'fox',x:2250,y:1650,s:1.2,phase:2},
-          {type:'cherry',x:1690,y:1830,s:1.25,phase:0},
-          {type:'blob',x:1945,y:1825,s:1.15,phase:0,glow:true},
-          {type:'moss',x:2140,y:1875,s:1,phase:0},
-          {type:'snail',x:2390,y:1825,s:1.1,phase:0},
-          {type:'fireflies',x:2530,y:1550,s:1,phase:0},
-          {type:'moonmark',x:1944,y:560,s:1,phase:0},
-          {type:'forestportal',x:forestPortal.x,y:forestPortal.y,s:1,phase:0}
-        );
-        for(const p of props){p.homeX=p.x;p.homeY=p.y;}
-        return {bg,props};
-      }
-      function drawMushroom(c,p,time) {
-        const s=p.s, x=p.x,y=p.y, colors=p.kind==='blue'?['#c6bbef','#8589bc']:p.kind==='gold'?['#f3d28d','#b17d53']:['#db907f','#9c5960'];
-        const boop=p.boop?Math.max(0,1-Math.abs((elapsed-p.boop)-.28)/.42):0;
-        const jiggle=action==='snail-scene'&&actionTime<3?Math.sin(elapsed*24+x)*3:0;
-        c.save();c.translate(x+jiggle,y);c.scale(s*(1+.2*boop),s*(1-.24*boop));
-        if(p.glow){const glow=c.createRadialGradient(0,-26,2,0,-20,84);glow.addColorStop(0,'rgba(255,219,162,.42)');glow.addColorStop(1,'rgba(255,219,162,0)');c.fillStyle=glow;c.beginPath();c.arc(0,-20,84,0,Math.PI*2);c.fill();}
-        ellipse(c,0,2,20,6,'rgba(11,27,25,.42)');
-        const stem=c.createLinearGradient(-11,0,14,0);stem.addColorStop(0,'#b9ad8e');stem.addColorStop(.45,'#fff0d0');stem.addColorStop(1,'#d2c19c');
-        c.fillStyle=stem;c.beginPath();c.moveTo(-10,-2);c.quadraticCurveTo(-7,-37,-11,-57);c.quadraticCurveTo(0,-66,11,-56);c.quadraticCurveTo(7,-32,13,-2);c.closePath();c.fill();
-        const cap=c.createLinearGradient(0,-102,0,-44);cap.addColorStop(0,colors[0]);cap.addColorStop(1,colors[1]);c.fillStyle=cap;c.beginPath();c.moveTo(-58,-55);c.quadraticCurveTo(-52,-99,0,-103);c.quadraticCurveTo(49,-98,61,-56);c.quadraticCurveTo(30,-40,0,-47);c.quadraticCurveTo(-31,-41,-58,-55);c.fill();
-        c.strokeStyle='rgba(255,232,190,.42)';c.lineWidth=2;c.beginPath();for(let i=-4;i<=4;i++){c.moveTo(i*10,-54);c.quadraticCurveTo(i*7,-48,i*5,-42);}c.stroke();
-        for(let i=0;i<6;i++){const a=(i/6)*Math.PI*2;ellipse(c,Math.cos(a)*(25+(i%3)*7),-73+Math.sin(a)*(5+(i%2)*4),2.8+(i%2)*.7,2.3+(i%3)*.4,'rgba(255,237,205,.78)');}
-        c.restore();
-      }
-      function drawFern(c,p) {
-        c.save();c.translate(p.x,p.y);c.scale(p.s,p.s);ellipse(c,0,0,14,4,'rgba(10,26,24,.3)');
-        for(let f=0;f<5;f++){const angle=(-.95+f*.47);c.save();c.rotate(angle);c.strokeStyle='#9dbb83';c.lineWidth=2;c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(4,-28,0,-62);c.stroke();for(let j=0;j<5;j++){const yy=-12-j*9,w=14-j*1.4;c.fillStyle=j%2?'#709572':'#a5bd81';c.beginPath();c.ellipse(-w*.38,yy,w*.7,4,-.3,0,Math.PI*2);c.ellipse(w*.38,yy-3,w*.7,4,.3,0,Math.PI*2);c.fill();}c.restore();}c.restore();
-      }
-      function drawFlower(c,p,time) {
-        const bob=Math.sin(time*2+p.x)*2;c.save();c.translate(p.x,p.y+bob);c.scale(p.s,p.s);c.strokeStyle='#82996a';c.lineWidth=2;c.beginPath();c.moveTo(0,8);c.quadraticCurveTo(-3,-7,0,-21);c.stroke();
-        const petal=p.kind===0?'#f5b5c1':p.kind===1?'#d9c9ff':'#f4dfa0';for(let i=0;i<6;i++){c.save();c.rotate(i*Math.PI/3);ellipse(c,0,-26,4,8,petal);c.restore();}ellipse(c,0,-21,3,3,'#ffe5a5');c.restore();
-      }
-      function drawTreeFront(c,p,time) { drawTree(c,{x:p.x,y:p.y,s:p.s,canopy:true},time); }
-      function drawFairy(c,p,time) {
-        const playing=action==='fairyplay'&&actionTime<5;
-        const fx=playing?player.x+Math.cos(time*3+p.phase)*78:p.x+Math.sin(time*.72+p.phase)*32;
-        const fy=playing?player.y-58+Math.sin(time*4+p.phase)*44:p.y+Math.sin(time*1.1+p.phase)*19;
-        const pulse=.7+.3*Math.sin(time*4+p.phase);
-        c.save();c.translate(fx,fy);c.scale(p.s,p.s);c.globalAlpha=.55+.35*pulse;
-        const glow=c.createRadialGradient(0,0,1,0,0,34);glow.addColorStop(0,'rgba(255,249,202,.9)');glow.addColorStop(1,'rgba(200,255,226,0)');c.fillStyle=glow;c.beginPath();c.arc(0,0,34,0,Math.PI*2);c.fill();
-        c.fillStyle='rgba(197,238,255,.7)';for(let side of [-1,1]){c.save();c.scale(side,1);c.beginPath();c.moveTo(1,-4);c.quadraticCurveTo(19,-27,27,-12);c.quadraticCurveTo(23,1,3,4);c.fill();c.restore();}
-        ellipse(c,0,0,7,9,'#fff1bb');ellipse(c,-2,-2,2,3,'#fff');ellipse(c,0,4,3,5,'#e9cf9d');
-        ellipse(c,-2,0,1.2,2,'#40505a');ellipse(c,2,0,1.2,2,'#40505a');c.restore();
-      }
-      function drawCreature(c,p,time) {
-        const bob=Math.sin(time*2+p.phase)*3, x=p.x+Math.sin(time*.35+p.phase)*8,y=p.y+bob,s=p.s;
-        c.save();c.translate(x,y);c.scale(s,s);ellipse(c,0,4,34,9,'rgba(10,24,23,.38)');
-        if(p.kind===0){ // fox spirit
-          c.fillStyle='#d89b72';c.beginPath();c.moveTo(-27,-11);c.quadraticCurveTo(-10,-36,17,-22);c.quadraticCurveTo(38,-11,25,2);c.quadraticCurveTo(4,10,-21,0);c.fill();
-          c.fillStyle='#efbd8b';c.beginPath();c.moveTo(14,-19);c.lineTo(19,-39);c.lineTo(30,-19);c.closePath();c.fill();c.beginPath();c.moveTo(-8,-22);c.lineTo(-15,-38);c.lineTo(4,-23);c.fill();
-          c.fillStyle='#f4d4a4';c.beginPath();c.moveTo(12,-6);c.quadraticCurveTo(32,-17,39,-3);c.quadraticCurveTo(30,11,17,3);c.fill();
-          ellipse(c,7,-16,2,2,'#26343b');ellipse(c,22,-15,2,2,'#26343b');
-        } else if(p.kind===1){ // little owl spirit
-          ellipse(c,0,-13,24,27,'#9aaf93');polygon(c,[[-20,-30],[-14,-49],[-2,-31]],'#9aaf93');polygon(c,[[5,-31],[18,-49],[22,-24]],'#9aaf93');
-          ellipse(c,-9,-15,8,10,'#ead9ac');ellipse(c,9,-15,8,10,'#ead9ac');ellipse(c,-8,-15,2,3,'#34434a');ellipse(c,8,-15,2,3,'#34434a');polygon(c,[[-3,-5],[3,-5],[0,1]],'#e1b277');
-        } else { // round moss sprite
-          ellipse(c,0,-13,24,22,'#a9bd91');ellipse(c,-8,-15,2.5,3,'#31454a');ellipse(c,8,-15,2.5,3,'#31454a');ellipse(c,0,-6,4,2,'#d98585');
-          for(let i=0;i<3;i++){c.fillStyle='#77946d';c.beginPath();c.ellipse(-13+i*13,-32-(i%2)*5,6,10,-.3,0,Math.PI*2);c.fill();}
-        }
-        c.restore();
-      }
-      function drawStorySpirit(c,p,time) {
-        const bob=Math.sin(time*1.5)*5;
-        c.save();c.translate(p.x,p.y+bob);
-        const listening=action==='listen',radius=listening?100+Math.sin(time*4)*15:80;
-        const aura=c.createRadialGradient(0,-30,3,0,-30,radius);aura.addColorStop(0,'rgba(196,255,227,.36)');aura.addColorStop(1,'rgba(196,255,227,0)');c.fillStyle=aura;c.beginPath();c.arc(0,-30,radius,0,Math.PI*2);c.fill();
-        ellipse(c,0,3,35,8,'rgba(9,24,24,.35)');ellipse(c,0,-29,30,35,'#a7c5a2');ellipse(c,-19,-54,13,19,'#b8d2aa');ellipse(c,19,-54,13,19,'#b8d2aa');
-        ellipse(c,-10,-34,3,5,'#33464b');ellipse(c,10,-34,3,5,'#33464b');ellipse(c,0,-20,4,3,'#d98c9b');
-        if(listening){for(let i=0;i<5;i++){const a=time+i*Math.PI*2/5;ellipse(c,Math.cos(a)*45,-34+Math.sin(a)*40,3,3,'#e7f8b5');}}
-        c.restore();
-      }
-      function drawStoryFox(c,p,time) {
-        const blessing=p.blessing?1:0,bob=Math.sin(time*2+p.phase)*3;
-        c.save();c.translate(p.x,p.y+bob);ellipse(c,0,3,42,9,'rgba(7,22,20,.42)');
-        c.fillStyle=p.blessing?'#ffd88d':'#d99469';c.beginPath();c.moveTo(-39,-12);c.quadraticCurveTo(-21,-42,13,-26);c.quadraticCurveTo(43,-9,25,4);c.quadraticCurveTo(-7,13,-35,0);c.fill();
-        c.beginPath();c.moveTo(9,-22);c.lineTo(15,-57);c.lineTo(32,-25);c.closePath();c.fill();c.beginPath();c.moveTo(-9,-25);c.lineTo(-22,-54);c.lineTo(5,-28);c.closePath();c.fill();
-        c.fillStyle='#f4d8b0';c.beginPath();c.moveTo(19,-8);c.quadraticCurveTo(37,-19,45,-6);c.quadraticCurveTo(37,7,23,2);c.fill();
-        ellipse(c,10,-23,2.5,3,'#28383e');ellipse(c,24,-21,2.5,3,'#28383e');
-        c.strokeStyle=p.blessing?'rgba(255,235,166,.9)':'#efbd8a';c.lineWidth=8;c.beginPath();c.moveTo(-30,-7);c.quadraticCurveTo(-65,-20-8*Math.sin(time*3),-54,-49);c.quadraticCurveTo(-43,-70,-31,-53);c.stroke();
-        if(blessing){for(let i=0;i<7;i++){const a=time*1.6+i*Math.PI*2/7;ellipse(c,Math.cos(a)*54,-35+Math.sin(a)*43,3,3,'#fff0a8');}}
-        c.restore();
-      }
-      function drawCherry(c,p,time) {
-        c.save();c.translate(p.x,p.y);c.rotate(Math.sin(time*.7)*.025);
-        const trunk=c.createLinearGradient(-15,0,18,0);trunk.addColorStop(0,'#302c2a');trunk.addColorStop(.5,'#75624c');trunk.addColorStop(1,'#282b2a');c.fillStyle=trunk;c.beginPath();c.moveTo(-15,0);c.quadraticCurveTo(-7,-110,-20,-220);c.quadraticCurveTo(0,-248,17,-217);c.quadraticCurveTo(5,-110,17,0);c.closePath();c.fill();
-        for(let i=0;i<7;i++){ellipse(c,Math.sin(i*7)*76,-242+Math.cos(i*4)*35,65,42,['#ad758b','#c78da0','#9e708b'][i%3]);}
-        c.restore();
-        if(p.shed){for(let i=0;i<18;i++){const a=i*2.4+time*1.5;ellipse(c,p.x+Math.sin(a)*((time*28+i*11)%120),p.y-160+((time*35+i*13)%180),3,5,'rgba(255,198,216,.85)');}}
-      }
-      function drawMoss(c,p,time) {
-        const pulse=.55+.45*Math.sin(time*5);
-        const glow=c.createRadialGradient(p.x,p.y,5,p.x,p.y,125);glow.addColorStop(0,`rgba(171,255,129,${.55*pulse})`);glow.addColorStop(1,'rgba(105,255,121,0)');c.fillStyle=glow;c.beginPath();c.ellipse(p.x,p.y,130,56,0,0,Math.PI*2);c.fill();
-        for(let i=0;i<9;i++){const x=p.x-85+i*21,y=p.y+Math.sin(i*4+time*2)*13;ellipse(c,x,y,18,9,i%2?'#7aca70':'#a9e78b');}
-        if(mossTripped){for(let i=0;i<20;i++){const a=time*3+i*Math.PI*2/20;ellipse(c,p.x+Math.cos(a)*92,p.y+Math.sin(a)*34,3,3,'#e8ff84');}}
-      }
-      function drawSnail(c,p,time) {
-        const blink=Math.sin(time*1.3+p.phase)>.985;
-        c.save();c.translate(p.x,p.y);ellipse(c,0,2,38,8,'rgba(7,22,20,.4)');
-        c.fillStyle='#a6c4a0';c.beginPath();c.ellipse(0,-12,34,17,0,0,Math.PI*2);c.fill();
-        const shell=c.createRadialGradient(-8,-42,3,0,-35,31);shell.addColorStop(0,'#f2c99b');shell.addColorStop(1,'#a76d61');ellipse(c,-3,-34,24,24,shell);
-        c.strokeStyle='rgba(255,230,183,.7)';c.lineWidth=2;c.beginPath();c.arc(-3,-34,13,.2,5.7);c.stroke();
-        c.strokeStyle='#a6c4a0';c.lineWidth=3;c.beginPath();c.moveTo(18,-18);c.lineTo(20,-34);c.moveTo(30,-16);c.lineTo(31,-33);c.stroke();
-        ellipse(c,20,-35,4,blink?1:5,'#f4e8c8');ellipse(c,31,-34,4,blink?1:5,'#f4e8c8');
-        if(!blink){ellipse(c,21,-34,1.5,2,'#313d3d');ellipse(c,32,-33,1.5,2,'#313d3d');}
-        // Deliberately unimpressed little mouth: the snail is not impressed.
-        c.strokeStyle='#546558';c.lineWidth=1.5;c.beginPath();c.moveTo(21,-8);c.lineTo(31,-8);c.stroke();c.restore();
-      }
-      function drawFireflyCloud(c,p,time) {
-        for(let i=0;i<24;i++){
-          const a=time*.65+i*2.4,r=28+(i%5)*11;
-          const x=p.x+Math.cos(a)*r,y=p.y+Math.sin(a)*r*.65;
-          const glow=c.createRadialGradient(x,y,1,x,y,13);glow.addColorStop(0,'rgba(255,244,163,.95)');glow.addColorStop(1,'rgba(255,225,120,0)');c.fillStyle=glow;c.beginPath();c.arc(x,y,13,0,Math.PI*2);c.fill();ellipse(c,x,y,2,2,'#fff4ad');
-        }
-      }
-      function drawMoon(c,x,y,r) {
-        const glow=c.createRadialGradient(x,y,r*.3,x,y,r*2.4);glow.addColorStop(0,'rgba(255,243,194,.55)');glow.addColorStop(1,'rgba(255,243,194,0)');c.fillStyle=glow;c.beginPath();c.arc(x,y,r*2.4,0,Math.PI*2);c.fill();
-        const moon=c.createRadialGradient(x-r*.24,y-r*.25,2,x,y,r);moon.addColorStop(0,'#fffbe8');moon.addColorStop(1,'#e8d7ac');ellipse(c,x,y,r,r,moon);
-      }
-      function drawProp(c,p,time) {
-        if(p.type==='tree')drawTreeFront(c,p,time);
-        else if(p.type==='mushroom')drawMushroom(c,p,time);
-        else if(p.type==='fern')drawFern(c,p);
-        else if(p.type==='flower')drawFlower(c,p,time);
-        else if(p.type==='fairy')drawFairy(c,p,time);
-        else if(p.type==='creature')drawCreature(c,p,time);
-        else if(p.type==='spirit')drawStorySpirit(c,p,time);
-        else if(p.type==='questfairy')drawFairy(c,p,time);
-        else if(p.type==='fox')drawStoryFox(c,p,time);
-        else if(p.type==='cherry')drawCherry(c,p,time);
-        else if(p.type==='blob')drawMushroom(c,{...p,kind:'blue'},time);
-        else if(p.type==='moss')drawMoss(c,p,time);
-        else if(p.type==='snail')drawSnail(c,p,time);
-        else if(p.type==='fireflies')drawFireflyCloud(c,p,time);
-        else if(p.type==='moonmark')drawMoon(c,p.x,p.y,95);
-        else if(p.type==='forestportal'&&moonDust)drawPortal(c,p.x,p.y,time);
-      }
-      function drawGhost(c,x,y,time,pose='normal',scale=1) {
-        c.save();c.translate(x,y);c.scale(scale,scale);
-        // Soft shadow and a little ground contact keep the spirit in the scene.
-        ellipse(c,0,3,25,7,'rgba(9,24,24,.44)');
-        const bob=pose==='walk'?Math.abs(Math.sin(player.walk*9))*-5:Math.sin(time*2.3)*-5;
-        c.translate(0,bob);
-        if(pose==='trip'){c.rotate(actionTime<.45?Math.sin(actionTime*30)*.9:Math.PI*.46);c.translate(0,actionTime<.45?0:10);}
-        if(pose==='float'||pose==='moon-touch')c.translate(0,-Math.min(230,actionTime*95));
-        if(pose==='landed')c.rotate(.36);
-        if(pose==='sucked'){
-          c.rotate(Math.sin(time*19)*.5);c.scale(.9+Math.sin(time*13)*.12,1.05);
-        }
-        const aura=c.createRadialGradient(0,-30,4,0,-30,54);aura.addColorStop(0,'rgba(219,255,247,.42)');aura.addColorStop(1,'rgba(172,231,228,0)');c.fillStyle=aura;c.beginPath();c.arc(0,-30,54,0,Math.PI*2);c.fill();
-        const body=c.createLinearGradient(-23,-68,22,-8);body.addColorStop(0,'#fffef5');body.addColorStop(.6,'#e8f1e5');body.addColorStop(1,'#a7d0ce');
-        c.fillStyle=body;c.beginPath();c.moveTo(-23,-24);c.bezierCurveTo(-26,-59,-22,-77,0,-79);c.bezierCurveTo(23,-77,27,-54,23,-24);c.lineTo(22,-8);c.quadraticCurveTo(13,-12,8,-5);c.quadraticCurveTo(0,2,-8,-5);c.quadraticCurveTo(-14,-11,-22,-7);c.closePath();c.fill();
-        c.strokeStyle='rgba(255,255,255,.72)';c.lineWidth=2;c.beginPath();c.moveTo(-17,-53);c.quadraticCurveTo(-13,-70,-3,-72);c.stroke();
-        const expression=['sucked','trip','scared'].includes(pose)?'scared':pose==='embarrassed'?'embarrassed':player.mood;
-        if(expression==='scared'){
-          ellipse(c,-8,-46,3,5,'#354751');ellipse(c,8,-46,3,5,'#354751');ellipse(c,0,-29,4,6,'#46545a');
-        } else if(expression==='embarrassed'){
-          ellipse(c,-8,-48,2.2,4,'#344550');ellipse(c,8,-48,2.2,4,'#344550');ellipse(c,0,-34,2.2,1.6,'#596065');
-          ellipse(c,-15,-37,7,4,'rgba(255,120,145,.82)');ellipse(c,15,-37,7,4,'rgba(255,120,145,.82)');
-        } else {
-          ellipse(c,-8,-48,2.2,4,'#344550');ellipse(c,8,-48,2.2,4,'#344550');
-          if(expression==='happy'){c.strokeStyle='#596065';c.lineWidth=1.6;c.beginPath();c.arc(-8,-43,3,Math.PI,Math.PI*2);c.stroke();c.beginPath();c.arc(8,-43,3,Math.PI,Math.PI*2);c.stroke();}
-          else {ellipse(c,0,-34,2.2,1.6,'#596065');}
-          ellipse(c,-14,-37,4,2,'rgba(238,157,160,.54)');ellipse(c,14,-37,4,2,'rgba(238,157,160,.54)');
-        }
-        if(pose==='sucked'){
-          c.strokeStyle='#edf4e7';c.lineWidth=4;c.lineCap='round';
-          const grab=Math.min(1,time/1.2);c.beginPath();c.moveTo(-15,-32);c.lineTo(-32-grab*13,-43);c.moveTo(15,-32);c.lineTo(31+grab*13,-45);c.stroke();
-          if(time>1.15){c.strokeStyle='#80765e';c.lineWidth=8;c.beginPath();c.moveTo(-44,-37);c.quadraticCurveTo(-56,-55,-46,-68);c.stroke();}
-        }
-        if(pose==='landed'){
-          c.strokeStyle='#edf4e7';c.lineWidth=4;c.lineCap='round';c.beginPath();c.moveTo(13,-20);c.quadraticCurveTo(24+Math.sin(time*17)*10,-12,25,-6);c.stroke();
-        }
-        c.restore();
-      }
-      function drawPortal(c,x,y,time,big=false) {
-        c.save();c.translate(x,y);const r=big?Math.max(W,H)*.42:portal.r;
-        const aura=c.createRadialGradient(0,0,r*.1,0,0,r*2.4);aura.addColorStop(0,'rgba(193,241,255,.5)');aura.addColorStop(.45,'rgba(123,195,231,.22)');aura.addColorStop(1,'rgba(123,195,231,0)');c.fillStyle=aura;c.beginPath();c.arc(0,0,r*2.4,0,Math.PI*2);c.fill();
-        for(let i=0;i<5;i++){c.beginPath();c.ellipse(0,0,r*(.64+i*.09),r*(1.02+i*.1),0,0,Math.PI*2);c.strokeStyle=`rgba(${190+i*8},${225+i*5},255,${.8-i*.1})`;c.lineWidth=i===0?5:2;c.setLineDash(i%2?[9,12]:[]);c.lineDashOffset=-time*(16+i*8);c.stroke();}
-        c.setLineDash([]);c.restore();
-      }
-      function nearestFriend() {
-        if(sceneName!=='forest')return null;
-        let best=null,bestD=135;
-        const specialTypes=['spirit','questfairy','fox','cherry','blob','snail','fireflies','forestportal'];
-        for(const p of forest.props){if(!specialTypes.includes(p.type))continue;const d=distance(player,p);if(d<bestD){best=p;bestD=d;}}
-        if(best)return best;
-        for(const p of forest.props){if(!['fairy','creature','mushroom','flower','fern','tree'].includes(p.type))continue;const d=distance(player,p);if(d<bestD){best=p;bestD=d;}}
-        return best;
-      }
-      function interact() {
-        if(!started)return;
-        if(sceneName==='ruins'){
-          const nearBench=Math.hypot(player.x-540,player.y-760)<125;
-          const nearFountain=Math.hypot(player.x-1060,player.y-670)<145;
-          if(nearBench){player.memories++;player.mood='happy';say('A little name is scratched into the bench. The ghost traces it with one glowing finger.');showToast('A forgotten memory found');}
-          else if(nearFountain){player.memories++;say('The dry fountain still remembers the sound of rain. For a moment, the lonely place feels less empty.');showToast('A memory of rain found');}
-          else if(Math.hypot(player.x-portal.x,player.y-portal.y)<220){say('The portal hums like it knows exactly where you belong.');showToast('The light is pulling you closer…');}
-          else {say('Only dust answers. The tiny ghost gives a polite little wave anyway.');}
-          return;
-        }
-        if(sceneName==='forest'){
-          const friend=nearestFriend();
-          if(friend){
-            friend.awake=true;friend.phase+=1.8;player.mood='happy';
-            if(friend.type==='spirit'){
-              forestChapter='fairies';action='listen';actionTime=0;player.rootBlessings++;
-              say('The spirit sits beside you and listens without hurrying. It gives you a moonseed: even forgotten things can grow again.');showToast('A moonseed gift');objective('Follow the little lights to the fairies');
-            } else if(friend.type==='questfairy'||friend.type==='fairy'){
-              forestChapter='fox';action='fairyplay';actionTime=0;player.memories++;
-              say('The fairy loops around the ghost. They play tag through the fireflies until both are breathless with laughter.');showToast('The fairies want to play');objective('Find the fox spirit beyond the blossoms');
-            } else if(friend.type==='fox'){
-              forestChapter='explore';action='blessing';actionTime=0;friend.blessing=true;player.rootBlessings++;
-              say('The fox places a glowing paw above your heart. Warm moonlight settles inside you: “You belong wherever kindness finds you.”');showToast('The fox spirit gives you its blessing');objective('Explore: touch blossoms, mushrooms, moss and fireflies');
-            } else if(friend.type==='cherry'){
-              friend.shed=true;action='petals';actionTime=0;player.memories++;
-              for(let i=0;i<34;i++)petals.push({x:friend.x+rand(-90,90),y:friend.y-rand(110,225),vx:rand(-36,36),vy:rand(26,96),life:rand(2,4)});
-              say('You brush the cherry tree. It answers with a soft pink snowfall, and every petal glows as it passes.');showToast('A blossom shower');
-            } else if(friend.type==='blob'||friend.type==='mushroom'){
-              friend.glow=true;friend.boop=elapsed;action='boop';actionTime=0;
-              say('Boing! The mushroom wobbles like jelly, then boings right back. The ghost looks delighted with its discovery.');showToast('Boing!');
-            } else if(friend.type==='moss'){
-              mossTripped=true;action='trip';actionTime=0;player.mood='scared';
-              say('One tiny step. One very slippery moss patch. The ghost face-plants, then pops up wearing a glowing moss moustache.');showToast('The moss is having a disco');
-            } else if(friend.type==='snail'){
-              forestChapter='moon';action='snail-scene';actionTime=0;player.mood='scared';
-              say('The ghost throws its tiniest, most dramatic “Boo!” The snail blinks: (−_−). The mushrooms start giggling.');showToast('The snail is not impressed');objective('Find a way to reach the moon');
-            } else if(friend.type==='fireflies'){
-              action='firefly-dance';actionTime=0;say('The fireflies gather around the ghost and form a little constellation that follows its steps.');showToast('Dance with the fireflies');
-            } else if(friend.type==='forestportal'&&moonDust){
-              sceneName='returnFall';fallTimer=0;action='return';chapter('A familiar little fall');objective('Back where the story began');say('The portal gives one polite tug—and launches the ghost home, feet first.');
-            } else if(friend.type==='flower'){
-              friend.s=Math.min(2,friend.s+.35);say('The shy flower opens. A little moth drifts out and circles the ghost.');showToast('A blossom shared its secret');
-            } else if(friend.type==='fern'){
-              say('The fern fronds bow as the ghost passes. A hidden trail of blue spores appears.');showToast('A secret path revealed');
-            } else if(friend.type==='tree'){
-              say('A sleepy bird peeks from the tree and drops a glowing seed. The branches wave goodbye.');showToast('A forest gift found');
-            } else if(friend.type==='creature'&&friend.kind===0){say('The fox spirit boops the ghost, steals its tiny smile, and trots off with a glowing tail.');showToast('The fox spirit likes you');}
-            else if(friend.type==='creature'&&friend.kind===1){say('The owl spirit gives one sleepy blink and drops a silver feather at your feet.');showToast('A moon feather found');}
-            else if(friend.type==='creature'){say('The moss sprite squeaks, then offers the ghost a dewdrop like a very serious gift.');showToast('A dewdrop gift');}
-          } else {
-            player.mood='happy';say('The ghost listens. The forest answers with leaves, distant wings, and a very small owl sneeze.');
-          }
-        }
-      }
-      function beginPortal() {
-        if(sceneName!=='ruins'||returnedHome)return;
-        sceneName='suction';portalTimer=0;player.mood='scared';held.up=held.down=held.left=held.right=false;
-        chapter('A very bright idea');objective('Oh no. Oh no no no.');say('The portal inhales. The ghost immediately regrets being curious.');showToast('Something is pulling the ghost in!');
-      }
-      function enterForest() {
-        sceneName='forest';worldW=3600;worldH=2300;player.x=worldW*.49;player.y=worldH*.7;player.mood='curious';player.walk=0;
-        forestChapter='listen';action='';actionTime=0;mossTripped=false;moonDust=false;
-        chapter('The Moonmoss woods');objective('Find a spirit who will listen');say('The ghost lands on its bottom in a puff of moss. Then it sees the trees—and forgets to be afraid.');
-        showToast('A whole new world is glowing around you');
-      }
-      function update(dt,time) {
-        elapsed+=dt;
-        moving=false;
-        if(started&&sceneName==='ruins'){
-          const speed=220;let vx=(held.right?1:0)-(held.left?1:0),vy=(held.down?1:0)-(held.up?1:0);
-          if(vx&&vy){vx*=.707;vy*=.707;}
-          player.x=clamp(player.x+vx*speed*dt,80,worldW-80);
-          player.y=clamp(player.y+vy*speed*dt,555,worldH-65);
-          if(vx||vy){moving=true;player.face=vx<0?-1:1;player.walk+=dt*8;player.mood='lonely';}
-          if(elapsed>5&&!portalAwake){portalAwake=true;chapter('The forgotten place');objective('Find the strange light in the old hall');say('A pale blue light flickers at the far end of the hall.');}
-          const dx=player.x-portal.x,dy=player.y-portal.y;
-          if(portalAwake&&Math.hypot(dx,dy)<portal.r+82)beginPortal();
-        } else if(sceneName==='suction'){
-          portalTimer+=dt;player.step+=dt*18;
-          if(portalTimer<.72){const away=Math.hypot(player.x-portal.x,player.y-portal.y)||1;player.x+=(player.x-portal.x)/away*105*dt;player.y+=(player.y-portal.y)/away*55*dt;}
-          else {player.x+=(portal.x-player.x)*Math.min(1,dt*(portalTimer>2.1?2.3:1.1));player.y+=(portal.y-player.y)*Math.min(1,dt*1.1);}
-          if(portalTimer>1.25&&portalTimer<2.7){player.x-=Math.sin(portalTimer*23)*4;player.y+=Math.cos(portalTimer*18)*2;}
-          if(portalTimer>2.2)say('The ghost clings to the nearby table. The table slides along too. This was not part of the plan.');
-          if(portalTimer>4.3){sceneName='fall';fallTimer=0;chapter('Between here and somewhere');objective('Wheeeee—?!');say('The ghost pinwheels through the portal. The table follows like an extremely confused spaceship.');}
-        } else if(sceneName==='fall'){
-          fallTimer+=dt;if(fallTimer>3.6)enterForest();
-        } else if(sceneName==='returnFall'){
-          fallTimer+=dt;
-          if(fallTimer>3.1){sceneName='landing';worldW=2100;worldH=1320;player.x=1575;player.y=850;cameraX=0;cameraY=0;actionTime=0;player.mood='scared';}
-        } else if(sceneName==='landing'){
-          actionTime+=dt;
-          if(actionTime>2.8){sceneName='ruins';player.mood='embarrassed';returnedHome=true;chapter('A little less alone');objective('The end of this little story');say('The ghost rubs its sore bottom. The old hall feels different now. A tiny moonseed glows in its hands.');showToast('Somewhere, the forest remembers you');}
-        } else if(sceneName==='forest'){
-          const speed=220;let vx=(held.right?1:0)-(held.left?1:0),vy=(held.down?1:0)-(held.up?1:0);
-          if(vx&&vy){vx*=.707;vy*=.707;}
-          player.x=clamp(player.x+vx*speed*dt,45,worldW-45);player.y=clamp(player.y+vy*speed*dt,300,worldH-55);
-          if(vx||vy){moving=true;player.face=vx<0?-1:1;player.walk+=dt*8;player.mood='curious';}
-          if(action){actionTime+=dt;const duration={listen:3.4,fairyplay:5.2,blessing:4.5,petals:3.2,boop:.8,trip:2.2,'snail-scene':4,'firefly-dance':4.8,moonrise:5.2}[action]||1.5;if(action==='snail-scene'&&actionTime>2.6)player.mood='embarrassed';if(actionTime>duration&&action!=='moonrise'){action='';actionTime=0;if(player.mood==='scared')player.mood='curious';}}
-          const moss=forest.props.find(p=>p.type==='moss');
-          if(forestChapter==='explore'&&moss&&!mossTripped&&distance(player,moss)<74){mossTripped=true;action='trip';actionTime=0;player.mood='scared';say('A tiny clumsy step—WHOOPS! The ghost face-plants into the moss, then springs up with a glowing moss moustache.');showToast('Moss disco!');}
-          const moon=forest.props.find(p=>p.type==='moonmark');
-          if(forestChapter==='moon'&&!moonDust&&moon&&distance(player,moon)<125&&action!=='moonrise'){action='moonrise';actionTime=0;player.mood='curious';say('The ghost floats higher and higher, reaching for the moon with one tiny hand.');objective('Reach for the moon');}
-          if(action==='moonrise'&&actionTime>3.2&&!moonDust){moonDust=true;player.rootBlessings++;say('The moon opens like a lantern and sprinkles MOON DUST into the ghost’s hands. It sparkles like a pocket-sized galaxy.');showToast('MOON DUST received');objective('Find the glowing portal to go home');}
-          if(moonDust&&distance(player,forestPortal)<forestPortal.r+40){sceneName='returnFall';fallTimer=0;action='return';chapter('A familiar little fall');objective('Back where the story began');say('The second portal inhales. This time the ghost tucks its arms in and prepares for a very undignified landing.');}
-          const friend=nearestFriend();interactButton.disabled=!friend;
-          if(friend){interactButton.textContent=friend.type==='forestportal'?'Enter · E':'Interact · E';}else{interactButton.textContent='Interact · E';}
-        } else {interactButton.disabled=false;interactButton.textContent='Remember · E';}
-        if(sceneName!=='forest')interactButton.disabled=false;
-      }
-      function drawWorld(time) {
-        const targetX=clamp(player.x-W*.5,0,worldW-W),targetY=clamp(player.y-H*.57,0,worldH-H);
-        cameraX+=(targetX-cameraX)*.09;cameraY+=(targetY-cameraY)*.09;
-        ctx.save();ctx.translate(-cameraX,-cameraY);
-        if(sceneName==='ruins'||sceneName==='suction'||sceneName==='landing'){
-          drawRuins(time);
-          if(sceneName==='ruins')drawGhost(ctx,player.x,player.y,time,moving?'walk':returnedHome?'embarrassed':'normal');
-          else if(sceneName==='landing')drawGhost(ctx,player.x,player.y,time,'landed');
-          else {
-            drawPortal(ctx,portal.x,portal.y,time);
-            const t=portalTimer;
-            if(t<2.4)drawGhost(ctx,player.x,player.y,portalTimer,'sucked');
-            else {ctx.save();ctx.translate(portal.x,portal.y);ctx.rotate(t*9);ctx.scale(Math.max(.08,1-(t-2.4)*.5),Math.max(.08,1-(t-2.4)*.5));drawGhost(ctx,0,0,time,'sucked');ctx.restore();}
-          }
-        } else if(sceneName==='fall'||sceneName==='returnFall'){
-          // Portal flight is full of tumbling stars and a very alarmed little ghost.
-          const g=ctx.createRadialGradient(player.x,player.y,25,player.x,player.y,Math.max(W,H)*.9);g.addColorStop(0,'#efe7ff');g.addColorStop(.22,'#aba5e0');g.addColorStop(.52,'#4f527c');g.addColorStop(1,'#121a2c');ctx.fillStyle=g;ctx.fillRect(cameraX,cameraY,W,H);
-          for(let i=0;i<100;i++){const a=i*2.4+time*1.6,r=((i*47+time*350)%(Math.max(W,H)*.75));const sx=player.x+Math.cos(a)*r,sy=player.y+Math.sin(a)*r;ctx.strokeStyle=`rgba(255,246,212,${.18+(i%5)*.1})`;ctx.lineWidth=i%9===0?3:1;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx-Math.cos(a)*rand(16,50),sy-Math.sin(a)*rand(16,50));ctx.stroke();}
-          // The abandoned hall's table tumbles after the ghost like a very unhelpful escort.
-          if(sceneName==='fall'){
-            ctx.save();ctx.translate(player.x+Math.sin(time*5)*115,player.y-95+Math.cos(time*4)*85);ctx.rotate(time*3.4);
-            ctx.fillStyle='rgba(111,83,57,.88)';ctx.fillRect(-40,-8,80,12);ctx.fillRect(-32,4,8,35);ctx.fillRect(24,4,8,35);
-            ctx.restore();
-          }
-          ctx.save();ctx.translate(player.x,player.y);ctx.rotate(time*5);drawGhost(ctx,0,0,time,'sucked',1.3);ctx.restore();
-        } else {
-          drawForest(time);
-          // Draw the player between the background and nearer trunks/plants.
-          const under=forest.props.filter(p=>p.y<=player.y&&Math.abs(p.x-player.x)<W*1.2&&Math.abs(p.y-player.y)<H*1.2);
-          const over=forest.props.filter(p=>p.y>player.y&&Math.abs(p.x-player.x)<W*1.2&&Math.abs(p.y-player.y)<H*1.2);
-          for(const p of under.sort((a,b)=>a.y-b.y))drawProp(ctx,p,time);
-          let pose=moving?'walk':'normal';
-          if(action==='trip'&&actionTime<1.2)pose='trip';
-          else if(action==='moonrise')pose='float';
-          else if(action==='snail-scene'&&actionTime<2.6)pose='scared';
-          else if(action==='blessing')pose='float';
-          else if(player.mood==='embarrassed')pose='embarrassed';
-          drawGhost(ctx,player.x,player.y,time,pose,.82+Math.min(.35,player.y/worldH*.45));
-          for(const p of over.sort((a,b)=>a.y-b.y))drawProp(ctx,p,time);
-          const friend=nearestFriend();if(friend){ctx.save();ctx.strokeStyle='rgba(255,243,202,.5)';ctx.setLineDash([3,5]);ctx.beginPath();ctx.arc(player.x,player.y-55,35,0,Math.PI*2);ctx.stroke();ctx.restore();}
-        }
-        ctx.restore();
-        // Gentle cinematic vignette across every chapter.
-        const vignette=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.22,W/2,H/2,Math.max(W,H)*.8);vignette.addColorStop(0,'rgba(5,10,16,0)');vignette.addColorStop(1,'rgba(4,9,16,.34)');ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H);
-      }
-      function draw() {
-        if(!W||!H)return;
-        ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
-        const time=performance.now()/1000;
-        drawWorld(time);
-      }
-      function loop(now) {
-        const dt=Math.min(.04,(now-last)/1000||0);last=now;
-        if(started)update(dt,now/1000);
-        draw();requestAnimationFrame(loop);
-      }
-      function setDirection(dir,on){held[dir]=on;}
-      const keyMap={ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right',ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down'};
-      window.addEventListener('keydown',e=>{
-        if(keyMap[e.key]){e.preventDefault();setDirection(keyMap[e.key],true);}
-        if((e.key==='e'||e.key==='E'||e.key===' ')&&!e.repeat){e.preventDefault();interact();}
-      });
-      window.addEventListener('keyup',e=>{if(keyMap[e.key])setDirection(keyMap[e.key],false);});
-      window.addEventListener('blur',()=>{for(const k in held)held[k]=false;keys.clear();});
-      document.querySelectorAll('#controls button').forEach(button=>{
-        const dir=button.dataset.dir;
-        button.addEventListener('pointerdown',e=>{e.preventDefault();button.setPointerCapture(e.pointerId);setDirection(dir,true);});
-        for(const type of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(type,()=>setDirection(dir,false));
-      });
-      interactButton.addEventListener('click',interact);
-      document.getElementById('begin').addEventListener('click',()=>{
-        started=true;startScreen.classList.add('hidden');say('The empty hall is cold and quiet. The ghost wonders if the world has moved on without it.');
-        setTimeout(()=>{if(sceneName==='ruins')say('It keeps wandering anyway—restless, lonely, and hoping for one small sign.');},3600);
-      });
-      canvas.addEventListener('click',e=>{
-        if(!started||sceneName!=='forest')return;
-        const rect=canvas.getBoundingClientRect(),wx=e.clientX-rect.left+cameraX,wy=e.clientY-rect.top+cameraY;
-        let closest=null,best=95;
-        for(const p of forest.props){if(!['spirit','questfairy','fox','cherry','blob','moss','snail','fireflies','forestportal','fairy','creature','mushroom','flower','fern','tree'].includes(p.type))continue;const d=Math.hypot(p.x-wx,p.y-wy);if(d<best){best=d;closest=p;}}
-        if(closest&&distance(player,closest)<230){const dx=player.x-closest.x,dy=player.y-closest.y,d=Math.hypot(dx,dy)||1;player.x=closest.x+dx/d*72;player.y=closest.y+dy/d*72;interact();}
-        else if(Math.hypot(wx-player.x,wy-player.y)<95)interact();
-      });
-      window.addEventListener('resize',resize);
-      resize();requestAnimationFrame(loop);
-    })();
-  </script>
+      ctx.restore();
+      const vignette=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.2,W/2,H/2,Math.max(W,H));vignette.addColorStop(0,"#0000");vignette.addColorStop(1,"#030a124d");ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H)
+    }
+    requestAnimationFrame(frame)
+  }
+  document.getElementById("begin").addEventListener("click",()=>{
+    started=true;document.getElementById("start").classList.add("hidden");
+    say("The tiny ghost takes a careful step through the empty hall.");
+    setTimeout(()=>{if(scene==="ruins"&&!portalOpen)say("The people who loved you have moved on. The ghost wonders if the world forgot it too.")},3000)
+  });
+  act.addEventListener("click",interact);
+  document.querySelectorAll("#controls button").forEach(button=>{
+    const dir=button.dataset.dir;
+    button.addEventListener("pointerdown",e=>{e.preventDefault();button.setPointerCapture(e.pointerId);held[dir]=true});
+    ["pointerup","pointercancel","lostpointercapture"].forEach(type=>button.addEventListener(type,()=>held[dir]=false))
+  });
+  const keys={ArrowLeft:"left",a:"left",ArrowRight:"right",d:"right",ArrowUp:"up",w:"up",ArrowDown:"down",s:"down"};
+  addEventListener("keydown",e=>{if(keys[e.key]){held[keys[e.key]]=true;e.preventDefault()}if(e.key.toLowerCase()==="e"||e.key===" ")interact()});
+  addEventListener("keyup",e=>{if(keys[e.key])held[keys[e.key]]=false});
+  addEventListener("blur",()=>Object.keys(held).forEach(k=>held[k]=false));
+  canvas.addEventListener("click",e=>{
+    if(scene!=="forest"||!started)return;
+    const r=canvas.getBoundingClientRect(),x=e.clientX-r.left+cameraX,y=e.clientY-r.top+cameraY;
+    const o=objects.find(item=>distance(item,{x,y})<65);
+    if(o&&distance(player,o)<250){const d=distance(player,o)||1;player.x=o.x+(player.x-o.x)/d*65;player.y=o.y+(player.y-o.y)/d*65;interact()}
+  });
+  addEventListener("resize",resize);
+  player.y=800;portal.y=790;resize();requestAnimationFrame(frame)
+})();
+</script>
 </body>
 </html>
-```
